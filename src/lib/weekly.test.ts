@@ -1,6 +1,46 @@
-import { describe, expect, it } from 'vitest';
-import type { WeeklyEntry, WeeklySchedule } from './schedule.js';
-import { formatCars, formatRaceTimes, formatThisWeek } from './weekly.js';
+import { describe, expect, it, vi } from 'vitest';
+import seasonPages from './fixtures/2027s1-pages.json';
+import { buildWeeklySchedule, parseSchedule, type WeeklyEntry, type WeeklySchedule } from './schedule.js';
+import { formatCars, formatRaceTimes, formatThisWeek, syncGuild, type WeeklyEnv } from './weekly.js';
+
+describe('2027 rollover', () => {
+  const all = parseSchedule(seasonPages);
+  const tracked = ['Global Mazda MX-5 Cup by Fanatec - 2026 Season 4'];
+
+  it('does not show the new season before Tuesday UTC in the schedule builder', () => {
+    expect(buildWeeklySchedule(all, tracked, new Date('2026-12-14T23:59:59Z'))).toBeUndefined();
+    const schedule = buildWeeklySchedule(all, tracked, new Date('2026-12-15T00:00:00Z'));
+    expect(schedule?.week).toBe(1);
+    expect(schedule?.start).toBe(utc('2026-12-15'));
+    expect(schedule?.entries).toHaveLength(1);
+    const embed = formatThisWeek(schedule!);
+    expect(embed.title).toBe('2027 Season 1 Week 1');
+    expect(embed.description).toContain('**Global Mazda MX-5 Cup**:');
+    expect(embed.description).not.toContain('go-racing');
+  });
+
+  it('preserves the one-day posting lookahead without making early Discord or KV writes', async () => {
+    const put = vi.fn().mockResolvedValue(undefined);
+    const env = { CONFIG: { put }, DISCORD_TOKEN: 'local-test-only' } as unknown as WeeklyEnv;
+    const config = { series: tracked, thisWeekChannelId: 'local-channel' };
+    const request = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: 'local-message' })));
+    vi.stubGlobal('fetch', request);
+    try {
+      expect(await syncGuild(env, 'local-guild', config, all, new Date('2026-12-13T23:59:59Z'))).toBeUndefined();
+      expect(request).not.toHaveBeenCalled();
+      expect(put).not.toHaveBeenCalled();
+      const schedule = await syncGuild(env, 'local-guild', config, all, new Date('2026-12-14T17:00:00Z'));
+      expect(schedule?.start).toBe(utc('2026-12-15'));
+      expect(request).toHaveBeenCalledTimes(1);
+      const payload = JSON.parse(request.mock.calls[0][1].body);
+      expect(payload.embeds[0].title).toBe('2027 Season 1 Week 1');
+      expect(payload.embeds[0].description).not.toContain('go-racing');
+      expect(put).toHaveBeenCalledWith('guild:local-guild', expect.any(String));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
 
 const utc = (date: string) => Date.parse(`${date}T00:00:00Z`);
 
