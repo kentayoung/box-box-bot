@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { buildWeeklySchedule, displayName, formatWeekRange, parseSchedule, type SeriesSchedule } from './schedule.js';
+import { describe, expect, it, vi } from 'vitest';
+import seasonPages from './fixtures/2027s1-pages.json';
+import { buildWeeklySchedule, displayName, formatWeekRange, loadSchedule, parseSchedule, type SeriesSchedule } from './schedule.js';
 
 const utc = (date: string) => Date.parse(`${date}T00:00:00Z`);
 
@@ -48,6 +49,33 @@ describe('formatWeekRange', () => {
 });
 
 describe('buildWeeklySchedule', () => {
+  it('carries stored selections across seasons without matching other variants', () => {
+    const candidates = [
+      'TCR Virtual Challenge - Fixed - 2027 Season 1',
+      'TCR Virtual Challenge - 2027 Season 1',
+      'GT3 Regional Tour by SensitHaptics - Europe - 2027 Season 1',
+      'GT3 Regional Tour by SensitHaptics - Americas - 2027 Season 1',
+      'TCR Virtual Challenge - Open - 2027 Season 1',
+      'TCR Virtual Challenge by Another Sponsor - 2027 Season 1',
+    ].map((name) => series(name, 'Sports Car', [[1, '2026-12-15', 'Test Track']]));
+    const tracked = [
+      'TCR Virtual Challenge - 2026 Season 4',
+      'GT3 Regional Tour by SensitHaptics - Europe - 2026 Season 4',
+      'TCR Virtual Challenge - 2027 Season 1',
+    ];
+    expect(buildWeeklySchedule(candidates, tracked, new Date('2026-12-15T00:00:00Z'))?.entries.map((entry) => entry.name)).toEqual([
+      candidates[1].name,
+      candidates[2].name,
+    ]);
+  });
+
+  it('takes the season label from selected current entries rather than the first PDF series', () => {
+    const old = series('Old series - 2026 Season 4', 'Oval', [[1, '2026-09-15', 'Old Track']]);
+    const current = parseSchedule(seasonPages).find((entry) => entry.name.startsWith('AMSOIL'))!;
+    const schedule = buildWeeklySchedule([old, current], ['AMSOIL USAC Sprint Car 2026 Season 4'], new Date('2026-12-15T00:00:00Z'));
+    expect(schedule?.season).toBe('2027 Season 1');
+  });
+
   it('returns nothing when no tracked series is racing', () => {
     expect(buildWeeklySchedule(all, ['Unknown'], new Date('2026-11-04T12:00:00Z'))).toBeUndefined();
   });
@@ -114,6 +142,43 @@ describe('buildWeeklySchedule', () => {
     const oval = series('Endurance Oval - 2026 Season 4', 'Oval', [[8, '2026-11-03', 'Daytona']]);
     const schedule = buildWeeklySchedule([oval], [oval.name], new Date('2026-11-04T12:00:00Z'));
     expect(schedule?.entries[0].category).toBe('Oval');
+  });
+});
+
+describe('loadSchedule', () => {
+  it('fetches the pinned 2027 Season 1 PDF and reports HTTP failures', async () => {
+    const fetchPdf = vi.fn().mockResolvedValue(new Response(null, { status: 503 }));
+    vi.stubGlobal('fetch', fetchPdf);
+    try {
+      await expect(loadSchedule()).rejects.toThrow('Schedule PDF fetch failed with status 503');
+      expect(fetchPdf).toHaveBeenCalledWith('https://us.v-cdn.net/6034148/uploads/Z5LNUE64R6X7/2027s1.pdf', { signal: expect.any(AbortSignal) });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
+describe('2027 Season 1 PDF', () => {
+  it('keeps actual multi-page series, wrapped tracks and winter dates intact', () => {
+    const parsed = parseSchedule(seasonPages);
+    const imsa = parsed.find((entry) => entry.name.startsWith('IMSA iRacing'))!;
+    expect(imsa.weeks.map((week) => week.week)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(imsa.weeks[7].track).toBe('Autodromo Internazionale Enzo e Dino Ferrari - Grand Prix');
+    expect(imsa.weeks[11]).toMatchObject({ start: utc('2027-03-02'), track: 'Circuit de Spa-Francorchamps - Grand Prix Pits' });
+    const winter = parsed.find((entry) => entry.name.startsWith('Winter'))!;
+    expect(winter.weeks).toHaveLength(14);
+    expect(winter.weeks[0].start).toBe(utc('2026-11-12'));
+    const tour = parsed.find((entry) => entry.name.startsWith('Global Endurance'))!;
+    expect(tour.weeks).toHaveLength(6);
+    expect(tour.weeks[0]).toMatchObject({ start: utc('2026-12-26'), track: 'Circuit Paul Ricard - Grand Prix', drivers: { min: 2, max: 16 } });
+  });
+
+  it('recognizes the year - Season title without merging its weeks into IMSA', () => {
+    const parsed = parseSchedule(seasonPages);
+    expect(parsed.map((entry) => entry.name)).toContain('AMSOIL USAC Sprint Car 2027 - Season 1');
+    expect(parsed.find((entry) => entry.name.startsWith('AMSOIL'))?.weeks).toHaveLength(12);
+    expect(parsed.find((entry) => entry.name.startsWith('IMSA iRacing'))?.weeks).toHaveLength(12);
+    expect(displayName('AMSOIL USAC Sprint Car 2027 - Season 1')).toBe('AMSOIL USAC Sprint Car');
   });
 });
 

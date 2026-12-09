@@ -72,12 +72,21 @@ Monday. Runs are idempotent. Per-server settings live in a
 Workers KV namespace bound as `CONFIG` (wrangler creates it on first deploy).
 The bot needs **View Channel** and **Send Messages** in the channel.
 
-Data comes straight from iRacing's public
-[season schedule PDF](https://members-assets.iracing.com/public/schedulepdf/SeasonSchedule.pdf),
-parsed in the Worker with `unpdf` (no iRacing login needed). The PDF has no
-machine-readable format, so parsing depends on its current layout. If
-iRacing redesigns it, the post could come out empty or wrong until
-`parseSchedule` in `src/lib/schedule.ts` is adjusted.
+Data is pinned to iRacing's public
+[2027 Season 1 schedule PDF](https://us.v-cdn.net/6034148/uploads/Z5LNUE64R6X7/2027s1.pdf),
+parsed in the Worker with `unpdf` (no iRacing login needed). Update
+`SCHEDULE_PDF_URL` in `src/lib/schedule.ts` for the next season. Stored series
+selections carry over only when their names match exactly after removing the
+year and season label. Fixed, Open, regional and sponsor distinctions are kept;
+renamed series need to be selected again. Unknown new-season IDs are left
+unlinked rather than reusing a previous season's racing link.
+
+Season 1 starts Tuesday, December 15, 2026 at 00:00 UTC. Publishing the PDF
+early does not move tracks forward: the Tuesday week matching and existing
+one-day posting lookahead still apply. The source also includes 2026 winter
+series, which retain their own dates. The PDF has no machine-readable format,
+so parsing depends on its current layout. If iRacing redesigns it, the post
+could come out empty or wrong until `parseSchedule` is adjusted.
 
 Test the cron locally with `npx wrangler dev --test-scheduled` and hit
 `/__scheduled`. The run is skipped unless it is currently 10 AM Mountain, so
@@ -127,9 +136,15 @@ npm test   # vitest, runs the schedule parsing and weekly post formatting tests
 ```
 
 Tests live next to the code as `src/lib/*.test.ts` and run in CI alongside lint
-and typecheck. They cover the pure logic only (PDF parsing, week matching,
-endurance grouping and Mountain time conversion), so nothing hits Discord,
-KV or iRacing.
+and typecheck. They cover PDF parsing, week matching, endurance grouping,
+Mountain time conversion and posting with local service stubs, so nothing hits Discord,
+KV or iRacing. The offline `src/lib/fixtures/2027s1-pages.json` fixture contains
+unmodified nonempty `unpdf` text items (`text`, `x`, `y`) from PDF pages 31, 32,
+48, 85, 107-111 and 160 of the pinned source. It covers winter dates, the
+alternate season title, wrapped tracks and a five-page series. Source PDF
+SHA-256: `e61b92786726680c249900a3de084dad1c2d44f1feac76412d5bbe16533fd18f`.
+The loader URL and HTTP error test stubs fetch; posting tests stub Discord
+requests and KV writes without contacting either service.
 
 ## 3. Environment Variables / Secrets
 

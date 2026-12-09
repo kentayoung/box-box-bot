@@ -1,6 +1,6 @@
 import { getDocumentProxy } from 'unpdf';
 
-const SCHEDULE_PDF_URL = 'https://members-assets.iracing.com/public/schedulepdf/SeasonSchedule.pdf';
+const SCHEDULE_PDF_URL = 'https://us.v-cdn.net/6034148/uploads/Z5LNUE64R6X7/2027s1.pdf';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_MS = 7 * DAY_MS;
 const FIRST_TUESDAY_MS = 5 * DAY_MS;
@@ -22,8 +22,8 @@ const CARS_END_PATTERN = /-->|^Races\b/;
 const WEEKLY_CARS_PATTERN = /^See race week for cars/;
 const RACE_TIME_PATTERN = /^\(\d{4}-\d{2}-\d{2} /;
 const TOC_LEADER_PATTERN = /\.\s\./;
-const SERIES_TITLE_PATTERN = /\d{4} Season/;
-const SEASON_LABEL_PATTERN = /\d{4} Season \d+/;
+const SERIES_TITLE_PATTERN = /\d{4}\s+(?:-\s*)?Season/;
+const SEASON_LABEL_PATTERN = /\d{4}\s+(?:-\s*)?Season \d+/;
 
 interface PdfItem {
   text: string;
@@ -73,9 +73,12 @@ function titleCase(value: string): string {
   return value.toLowerCase().replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
 }
 
+function seriesIdentity(name: string): string {
+  return name.replace(/\s*-?\s*\d{4}\s+(?:-\s*)?Season(?: \d+)?/g, '').trim();
+}
+
 export function displayName(name: string): string {
-  return name
-    .replace(/\s*-?\s*\d{4} Season(?: \d+)?/g, '')
+  return seriesIdentity(name)
     .replace(/\s*-\s*(?=(?:Asia|Europe|Americas?)\b)/, ' - ')
     .replace(/\s+by .+?(?=\s+-\s|$)/, '')
     .trim();
@@ -176,10 +179,11 @@ export function parseSchedule(pages: PdfItem[][]): SeriesSchedule[] {
 
 export function buildWeeklySchedule(all: SeriesSchedule[], names: string[], now: Date): WeeklySchedule | undefined {
   const entries: WeeklyEntry[] = [];
+  const selected = new Set(names.map(seriesIdentity));
   const weekStart = Math.floor((now.getTime() - FIRST_TUESDAY_MS) / WEEK_MS) * WEEK_MS + FIRST_TUESDAY_MS;
 
   for (const series of all) {
-    if (!names.includes(series.name)) continue;
+    if (!selected.has(seriesIdentity(series.name))) continue;
 
     const current = series.weeks.find((entry) => entry.start >= weekStart && entry.start < weekStart + WEEK_MS);
     if (!current?.track) continue;
@@ -201,7 +205,7 @@ export function buildWeeklySchedule(all: SeriesSchedule[], names: string[], now:
   };
   entries.sort((a, b) => rank(a.category) - rank(b.category));
 
-  const season = all.map((series) => series.name.match(SEASON_LABEL_PATTERN)?.[0]).find(Boolean) ?? '';
+  const season = entries.map((entry) => entry.name.match(SEASON_LABEL_PATTERN)?.[0].replace(/\s*-\s*/, ' ')).find(Boolean) ?? '';
   const base = entries.find((entry) => entry.start === weekStart) ?? entries[0];
   return { season, week: base.week, start: weekStart, entries };
 }
