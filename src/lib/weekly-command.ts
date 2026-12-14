@@ -91,11 +91,13 @@ export async function handleWeekly(interaction: DiscordInteraction, env: WeeklyE
     }
 
     if (sub.name === 'refresh') {
+      const all = await loadSchedule();
+      await refreshCatalog(env, all);
       if (config.series.length === 0) {
         await reply('Nothing is tracked yet. Add a series with `/weekly add`.');
         return;
       }
-      await reply(await syncAndDescribe(env, guildId, config, await loadSchedule()));
+      await reply(await syncAndDescribe(env, guildId, config, all));
       return;
     }
 
