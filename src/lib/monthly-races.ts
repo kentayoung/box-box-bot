@@ -88,7 +88,7 @@ export async function postRaceDigest(env: MonthlyEnv, guildId: string, digest: R
   const response = await stub.fetch('https://monthly.internal/deliver', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ guildId, month: digest.month, channelId: config.channelId, channelVersion: config.channelVersion ?? 0, message: renderRaceDigest(digest) }),
+    body: JSON.stringify({ guildId, month: digest.month, channelId: config.channelId, channelVersion: config.channelVersion ?? 0, message: renderRaceDigest(digest, { includeCoverage: false }) }),
   });
   if (!response.ok) throw new Error('Monthly delivery blocked; retry to reconcile, or ask an operator to inspect delivery state and channel history.');
 }
@@ -126,14 +126,14 @@ function boundedLines(lines: string[], limit: number): string {
 // already considered "fits".
 const FOOTER_RESERVE = 100;
 
-export function renderRaceDigest(digest: RaceDigest): RaceMessage {
+export function renderRaceDigest(digest: RaceDigest, { includeCoverage = true }: { includeCoverage?: boolean } = {}): RaceMessage {
   const title = `Real-world races · ${digest.month}`;
   const coverageTitle = 'Checked sources & coverage';
   const calendars = [...new Set(digest.events.map((event) => event.sourceUrl))];
   const gapLines = digest.gaps.map((gap) => `- ${displayText(gap)}`);
   const calendarLines = calendars.map((url, index) => `[Calendar ${index + 1}](${linkUrl(url)})`);
   const coverage = `Checked: ${digest.checkedAt}\n${digest.dataAge ? `Data age: ${digest.dataAge}\n` : ''}Dates are event dates/weekends, not race start times. User-confirmed dates are not independently verified.\n\n**Coverage gaps**\n${gapLines.length ? boundedLines(gapLines, 1700) : 'None reported; coverage is not exhaustive.'}\n\n**Official calendars / saved sources**\n${calendarLines.length ? boundedLines(calendarLines, 800) : 'No calendar links verified; see coverage gaps above.'}`;
-  const budget = Math.min(4096, 6000 - FOOTER_RESERVE - title.length - coverageTitle.length - coverage.length);
+  const budget = Math.min(4096, 6000 - FOOTER_RESERVE - title.length - (includeCoverage ? coverageTitle.length + coverage.length : 0));
   const ordered = [...digest.events].sort((a, b) => Number(b.category === 'GT & Endurance') - Number(a.category === 'GT & Endurance') || a.startDate.localeCompare(b.startDate) || a.name.localeCompare(b.name));
   let description = '';
   let shown = 0;
@@ -152,7 +152,7 @@ export function renderRaceDigest(digest: RaceDigest): RaceMessage {
   if (!digest.events.length) description = 'No verified events found for this month. This does not mean no races are scheduled.';
   description += `\n\nOmitted: ${digest.events.length - shown} events. See official calendars for additional coverage.`;
   if (description.length > budget) throw new Error('Coverage leaves insufficient room for the digest');
-  return { content: '', embeds: [{ title, description, color: 0x1f6feb }, { title: coverageTitle, description: coverage, color: 0x1f6feb }], allowed_mentions: { parse: [] } };
+  return { content: '', embeds: [{ title, description, color: 0x1f6feb }, ...(includeCoverage ? [{ title: coverageTitle, description: coverage, color: 0x1f6feb }] : [])], allowed_mentions: { parse: [] } };
 }
 
 export async function syncMonthlyGuilds(env: MonthlyEnv, scheduledAt: Date, research?: Research): Promise<void> {

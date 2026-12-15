@@ -113,6 +113,28 @@ describe('rendering', () => {
 });
 
 describe('posting', () => {
+  it('keeps coverage in private previews but omits it from public creates and edits', async () => {
+    const { env, stored } = setup();
+    stored.set('monthly:guild:guild', { channelId: 'channel', enabled: true });
+    const input = digest([event('Endurance race', '2028-02-15')]);
+    const reply = vi.fn();
+    await monthly.handleRaces(interaction('preview'), env, reply, async () => input, new Date('2028-02-01T17:00:00Z'));
+    expect(reply.mock.calls[0][0].embeds[1].title).toBe('Checked sources & coverage');
+    const request = vi.fn().mockImplementation(async () => Response.json({ id: 'message' }));
+    vi.stubGlobal('fetch', request);
+    await monthly.postRaceDigest(env, 'guild', input);
+    await monthly.postRaceDigest(env, 'guild', input);
+    expect(request.mock.calls.map((call) => call[1].method)).toEqual(['POST', 'PATCH']);
+    for (const call of request.mock.calls) {
+      const body = JSON.parse(call[1].body);
+      expect(body.embeds).toHaveLength(1);
+      expect(body.embeds[0].description).toContain('Endurance race');
+      expect(body.embeds[0].description).toContain('[Official source]');
+      expect(body.embeds[0].footer.text).toContain('box-box-monthly:');
+      expect(JSON.stringify(body)).not.toContain('Checked sources & coverage');
+      expect(JSON.stringify(body)).not.toContain('Fixture source unavailable');
+    }
+  });
   it('fails closed without the durable delivery binding', async () => {
     const { env, stored } = setup();
     delete env.MONTHLY_POSTS;
