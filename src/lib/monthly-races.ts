@@ -4,6 +4,7 @@ import { filterVisibleRaceEvents, handleRaceCatalog, loadRaceCatalog } from './r
 import type { DiscordInteraction } from '../types.js';
 
 type Research = (month: string, options?: { sources: WatchedRaceSource[] }) => Promise<RaceDigest>;
+class MonthlyDeliveryError extends Error {}
 function defaultResearch(env: MonthlyEnv): Research {
   return async (month, options) => (await import('./race-research.js')).researchRaceMonth(month, {
     searchApiKey: env.TAVILY_API_KEY, geminiApiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL, sources: options?.sources, calendarStore: env.CONFIG,
@@ -68,6 +69,10 @@ export async function handleRaces(interaction: DiscordInteraction, env: MonthlyE
     }
   } catch (error) {
     console.error('monthly races command failed:', error);
+    if (error instanceof MonthlyDeliveryError) {
+      await reply(error.message);
+      return;
+    }
     if (interaction.data?.options?.[0]?.name === 'refresh') {
       await reply("Couldn't finish saving the calendar refresh. Some source checks may have been saved. No public message was posted or edited. Retry /races refresh, then preview to inspect retained data and coverage gaps.");
       return;
@@ -90,7 +95,7 @@ export async function postRaceDigest(env: MonthlyEnv, guildId: string, digest: R
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ guildId, month: digest.month, channelId: config.channelId, channelVersion: config.channelVersion ?? 0, message: renderRaceDigest(digest, { includeCoverage: false }) }),
   });
-  if (!response.ok) throw new Error('Monthly delivery blocked; retry to reconcile, or ask an operator to inspect delivery state and channel history.');
+  if (!response.ok) throw new MonthlyDeliveryError('Monthly delivery blocked. If a create was attempted without a saved message ID, an operator must inspect the destination channel and save the confirmed message ID in the delivery intent in Durable Object SQLite storage, or reset the intent only after confirming no message exists. Retrying alone will not recover an attempted create without a saved ID. Existing saved IDs can be retried for edits; check channel permissions.');
 }
 
 export interface RaceMessage {
@@ -119,21 +124,15 @@ function boundedLines(lines: string[], limit: number): string {
   return shown.join('\n');
 }
 
-// Discord's longest realistic footer marker (see footerMarkerFor in
-// monthly-delivery.ts): "box-box-monthly:" (16) + two 19-digit snowflakes
-// + ":" separators + a YYYY-MM month + a channel-version counter. Reserved
-// here so embedWithFooter never has to throw on a digest renderRaceDigest
-// already considered "fits".
-const FOOTER_RESERVE = 100;
-
 export function renderRaceDigest(digest: RaceDigest, { includeCoverage = true }: { includeCoverage?: boolean } = {}): RaceMessage {
-  const title = `Real-world races · ${digest.month}`;
+  const monthLabel = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${digest.month}-01T00:00:00Z`));
+  const title = `Real-world races · ${monthLabel}`;
   const coverageTitle = 'Checked sources & coverage';
   const calendars = [...new Set(digest.events.map((event) => event.sourceUrl))];
   const gapLines = digest.gaps.map((gap) => `- ${displayText(gap)}`);
   const calendarLines = calendars.map((url, index) => `[Calendar ${index + 1}](${linkUrl(url)})`);
   const coverage = `Checked: ${digest.checkedAt}\n${digest.dataAge ? `Data age: ${digest.dataAge}\n` : ''}Dates are event dates/weekends, not race start times. User-confirmed dates are not independently verified.\n\n**Coverage gaps**\n${gapLines.length ? boundedLines(gapLines, 1700) : 'None reported; coverage is not exhaustive.'}\n\n**Official calendars / saved sources**\n${calendarLines.length ? boundedLines(calendarLines, 800) : 'No calendar links verified; see coverage gaps above.'}`;
-  const budget = Math.min(4096, 6000 - FOOTER_RESERVE - title.length - (includeCoverage ? coverageTitle.length + coverage.length : 0));
+  const budget = Math.min(4096, 6000 - title.length - (includeCoverage ? coverageTitle.length + coverage.length : 0));
   const ordered = [...digest.events].sort((a, b) => Number(b.category === 'GT & Endurance') - Number(a.category === 'GT & Endurance') || a.startDate.localeCompare(b.startDate) || a.name.localeCompare(b.name));
   let description = '';
   let shown = 0;

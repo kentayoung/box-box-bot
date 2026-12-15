@@ -246,6 +246,8 @@ weekends, **not exact race start times**. Each event has an adjacent source
 citation; available verified watch-information links are included. User-supplied
 events are labeled User-confirmed, not independently verified. Checked time and
 source/coverage gaps remain visible in private previews, including when no events are found.
+Preview and public titles use the full English month and year, for example
+`Real-world races · January 2027`; storage and delivery keys remain `YYYY-MM`.
 Public posts omit the "Checked sources & coverage" embed but retain per-race
 source/watch links, provisional or user-confirmed labels, and the omitted count.
 Unavailable, changed or unparseable pages are not filled in with invented races.
@@ -259,9 +261,9 @@ embed characters. Priority events are selected to fit; a visible
 **Omitted** count and official-calendar links cover additional events rather than
 sending overflow messages. Private previews reserve space for checked time and
 source gaps. Large preview gap lists and source lists are visibly summarized with omitted-item counts,
-never split into extra messages. The bot needs **View Channel**, **Send Messages**,
-**Embed Links** and **Read Message History** in the chosen channel; the last is
-required for delivery reconciliation (see below).
+never split into extra messages. Monthly delivery needs **View Channel**,
+**Send Messages** and **Embed Links** in the chosen channel. It does not read
+channel history or require **Read Message History**.
 
 Monthly settings use `monthly:guild:<guildId>`; the Durable Object binding
 `MONTHLY_POSTS` tracks each guild+month's message delivery intent in its own
@@ -284,18 +286,28 @@ Posting goes through a `MonthlyRacePosts` Durable Object, one instance per
 guild+month (`idFromName('<guildId>:<month>')`), so concurrent or repeated
 delivery attempts for the same guild/month are serialized and can never race
 into two Discord creates. Before creating a message, the object persists its
-intent to SQLite storage; a lost response from a successful create is reconciled
-on the next attempt by reading recent channel history (bounded to 3 pages of 100
-messages) for a message from the bot's own account carrying a matching embed
-footer marker (`box-box-monthly:<guildId>:<month>:<channelId>:v<channelVersion>`),
-rather than posting again. If no matching message is found, delivery fails
-closed with an operator-reconciliation error instead of guessing. A `404` on an
-existing message (deleted) is replaced with one fresh post. Changing channels
-starts a new delivery intent for the new destination without touching the old
-channel's history. This is resumable, fail-closed best-effort delivery: a lost
-Discord response with no reconcilable trace, or a Durable Object outage, can
-leave a month's post pending rather than guaranteeing a literal mathematical
-exactly-once send, but it does rule out automatic duplicate creates. `MONTHLY_POSTS`
+attempted intent to SQLite storage, then durably saves Discord's returned message
+ID. Later deliveries edit only that saved ID. No reconciliation footer is sent
+and no history scan is performed. Editing an existing message replaces its embeds,
+removing any old marker footer on the next successful update.
+
+If a create response is lost or saving the returned ID fails, the attempted intent
+remains blocked: retries refuse another create rather than risk a duplicate.
+The operator must inspect the destination channel, then repair the existing
+guild+month Durable Object's SQLite intent for the relevant `channel_version`:
+save the confirmed `message_id` with `status = 'posted'` and `attempted = 1`, or
+reset that specific intent only after confirming no message was created. There
+is no built-in recovery command; this requires storage intervention. Do not wipe
+the object's storage or change channels as a recovery shortcut. Retrying alone
+cannot recover an attempted create without a saved ID. Existing rows, including
+the legacy `footer_marker` column, remain readable without migration or reset;
+the marker value is no longer used. New rows store an empty legacy marker.
+
+A `404` on an existing saved message (deleted) permits one fresh replacement.
+Changing channels starts a new versioned delivery intent for the new destination
+without touching the old channel's messages. This is fail-closed best-effort
+delivery, not a mathematical exactly-once guarantee: uncertain creates or a
+Durable Object outage can leave a month's post pending. `MONTHLY_POSTS`
 must be configured (see `wrangler.toml`); if the binding is absent, posting fails
 closed with no Discord request rather than falling back to an unserialized path.
 
