@@ -61,6 +61,20 @@ const interaction = (name: string, options: { name: string; value: string }[] = 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('rendering', () => {
+  it('renders watch-label parentheses without visible backslash escapes', () => {
+    const input = { ...event('Endurance race', '2028-02-15'), watchUrl: 'https://example.org/watch', watchLabel: 'Official watch hub (availability/region varies)' };
+    const text = monthly.renderRaceDigest(digest([input]), { includeCoverage: false }).embeds[0].description;
+    expect(text).toContain('[Official watch hub (availability/region varies)](https://example.org/watch)');
+  });
+  it('omits the omission footer when every event fits, including an empty month', () => {
+    for (const events of [[], [event('Endurance race', '2028-02-15')]]) {
+      for (const includeCoverage of [true, false]) {
+        const message = monthly.renderRaceDigest(digest(events), { includeCoverage });
+        expect(message.embeds[0].description).not.toContain('Omitted:');
+        expect(message.embeds[0].description).not.toContain('See official calendars for additional coverage.');
+      }
+    }
+  });
   it('keeps one message, prioritizes GT/endurance and visibly counts omitted events', () => {
     const events = [event('Major first', '2028-02-01', 'Major Series & Specials'), event('GT later', '2028-02-20'), event('GT early', '2028-02-02'), ...Array.from({ length: 90 }, (_, i) => event(`Fixture ${i} ${'x'.repeat(100)}`, '2028-02-21'))];
     const messages = [monthly.renderRaceDigest(digest(events))];

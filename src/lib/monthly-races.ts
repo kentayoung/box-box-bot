@@ -100,7 +100,7 @@ export interface RaceMessage {
 }
 
 function displayText(value: string): string {
-  return value.replace(/\s+/g, ' ').replace(/\u2014/g, ',').replace(/([\\`*_~\[\]()<>|])/g, '\\$1');
+  return value.replace(/\s+/g, ' ').replace(/\u2014/g, ',').replace(/([\\`*_~\[\]<>|])/g, '\\$1');
 }
 
 function linkUrl(value: string): string {
@@ -150,7 +150,7 @@ export function renderRaceDigest(digest: RaceDigest, { includeCoverage = true }:
     shown++;
   }
   if (!digest.events.length) description = 'No verified events found for this month. This does not mean no races are scheduled.';
-  description += `\n\nOmitted: ${digest.events.length - shown} events. See official calendars for additional coverage.`;
+  if (shown < digest.events.length) description += `\n\nOmitted: ${digest.events.length - shown} events. See official calendars for additional coverage.`;
   if (description.length > budget) throw new Error('Coverage leaves insufficient room for the digest');
   return { content: '', embeds: [{ title, description, color: 0x1f6feb }, ...(includeCoverage ? [{ title: coverageTitle, description: coverage, color: 0x1f6feb }] : [])], allowed_mentions: { parse: [] } };
 }
