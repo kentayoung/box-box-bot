@@ -98,11 +98,10 @@ temporarily remove the hour check in `src/worker.ts` to force it.
 ## Monthly real-world races
 
 `/races` requires **Manage Server** and is unavailable in DMs. Configure each
-server explicitly; there is no global destination channel. For the requested
-server, choose channel ID `1558370008034189424` in Discord with
-`/races channel channel:<#1558370008034189424>`. This only saves the channel and
-enables scheduling: **it does not publish immediately**. No live settings are
-written by installing this feature.
+server explicitly; there is no global destination channel. Select your own
+channel in Discord with `/races channel channel:<your-channel>`. This only saves
+the channel and enables scheduling: **it does not publish immediately**. No live
+settings are written by installing this feature.
 
 - `/races preview month:this` privately previews the month that has started.
   `month:next` previews next month. The preview is ephemeral and never sends
