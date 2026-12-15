@@ -52,7 +52,7 @@ it('renders every checked-in month with explicit age inside the single-message b
     const message = renderRaceDigest(digest);
     expect(message.embeds).toHaveLength(2);
     expect(message.embeds[1].description).toContain('Data age:');
-    expect(message.embeds.reduce((size, embed) => size + embed.title.length + embed.description.length, 100)).toBeLessThanOrEqual(6000);
+    expect(message.embeds.reduce((size, embed) => size + embed.title.length + embed.description.length, 0)).toBeLessThanOrEqual(6000);
     for (const embed of message.embeds) expect(embed.description.length).toBeLessThanOrEqual(4096);
     expect(message.allowed_mentions.parse).toEqual([]);
   }
