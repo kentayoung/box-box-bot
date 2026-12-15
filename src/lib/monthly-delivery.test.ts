@@ -13,7 +13,7 @@ function memoryStorage(): PostStorage {
   };
 }
 
-function fakeDiscord(overrides: Partial<DeliveryDiscordClient> = {}): DeliveryDiscordClient {
+function fakeDiscord(overrides: Partial<DeliveryDiscordClient> & { listRecent?: ReturnType<typeof vi.fn> } = {}) {
   return {
     create: vi.fn().mockResolvedValue({ id: 'created-1' }),
     edit: vi.fn().mockResolvedValue(undefined),
@@ -58,7 +58,7 @@ describe('deliverMonthlyPost', () => {
     expect(discord.edit).toHaveBeenCalledWith('channel', 'created-1', expect.anything());
   });
 
-  it('fails closed on a lost POST response (write failure after POST) without retaining a second create, then reconciles via marker on retry', async () => {
+  it('fails closed on a lost POST response without history lookup or a second create on retry', async () => {
     const storage = memoryStorage();
     // Simulate: Discord actually created the message, but our response handling/storage write failed.
     const discord = fakeDiscord({ create: vi.fn().mockRejectedValue(new Error('network timeout after send')) });
@@ -70,7 +70,7 @@ describe('deliverMonthlyPost', () => {
     const row = await storage.get(0);
     expect(row).toMatchObject({ attempted: true, messageId: null, status: 'pending' });
 
-    // Retry past any nonce window: must reconcile by listing channel history, not POST again.
+    // Even a legacy marker in history must not be used for automatic recovery.
     const reconcileDiscord = fakeDiscord({
       create: vi.fn(),
       listRecent: vi.fn().mockResolvedValue([
@@ -78,29 +78,33 @@ describe('deliverMonthlyPost', () => {
       ]),
     });
     const second = await deliverMonthlyPost(storage, reconcileDiscord, baseInput);
-    expect(second).toEqual({ status: 'posted', messageId: 'found-1' });
+    expect(second.status).toBe('failed');
+    expect(second.error).toMatch(/operator.*message ID.*storage/i);
     expect(reconcileDiscord.create).not.toHaveBeenCalled();
-    expect(reconcileDiscord.edit).toHaveBeenCalledWith('channel', 'found-1', expect.anything());
+    expect(reconcileDiscord.edit).not.toHaveBeenCalled();
+    expect(reconcileDiscord.listRecent).not.toHaveBeenCalled();
+    expect(reconcileDiscord.selfId).not.toHaveBeenCalled();
   });
 
-  it('fails closed with no send when an ambiguous intent cannot be reconciled (marker not found)', async () => {
+  it('fails closed with actionable storage-repair instructions for an ambiguous legacy intent', async () => {
     const storage = memoryStorage();
     await storage.put({ channelVersion: 0, channelId: 'channel', status: 'pending', attempted: true, messageId: null, footerMarker: baseInput.footerMarker, updatedAt: new Date().toISOString() });
     const discord = fakeDiscord({ listRecent: vi.fn().mockResolvedValue([]) });
     const result = await deliverMonthlyPost(storage, discord, baseInput);
     expect(result.status).toBe('failed');
-    expect(result.error).toMatch(/operator reconciliation/i);
+    expect(result.error).toMatch(/operator.*message ID.*storage/i);
     expect(discord.create).not.toHaveBeenCalled();
   });
 
-  it('bounds reconciliation history reads to a limited number of pages', async () => {
+  it('does not fetch history or bot identity for an ambiguous intent', async () => {
     const storage = memoryStorage();
     await storage.put({ channelVersion: 0, channelId: 'channel', status: 'pending', attempted: true, messageId: null, footerMarker: baseInput.footerMarker, updatedAt: new Date().toISOString() });
     const fullPage = Array.from({ length: 100 }, (_, i) => ({ id: `msg-${i}`, author: { id: 'someone-else' }, embeds: [] }));
     const listRecent = vi.fn().mockResolvedValue(fullPage);
     const discord = fakeDiscord({ listRecent });
     await deliverMonthlyPost(storage, discord, baseInput);
-    expect(listRecent).toHaveBeenCalledTimes(3);
+    expect(listRecent).not.toHaveBeenCalled();
+    expect(discord.selfId).not.toHaveBeenCalled();
     expect(discord.create).not.toHaveBeenCalled();
   });
 
@@ -128,9 +132,9 @@ describe('deliverMonthlyPost', () => {
   it('starts a new intent on an explicit channel change while leaving old-channel history alone', async () => {
     const storage = memoryStorage();
     const discord = fakeDiscord();
-    await deliverMonthlyPost(storage, discord, { ...baseInput, channelId: 'old-channel', channelVersion: 0, footerMarker: 'box-box-monthly:guild:2028-02:old-channel:v0' });
+    await deliverMonthlyPost(storage, discord, { ...baseInput, channelId: 'old-channel', channelVersion: 0 });
     const newChannelDiscord = fakeDiscord({ create: vi.fn().mockResolvedValue({ id: 'new-channel-post' }) });
-    const result = await deliverMonthlyPost(storage, newChannelDiscord, { ...baseInput, channelId: 'new-channel', channelVersion: 1, footerMarker: 'box-box-monthly:guild:2028-02:new-channel:v1' });
+    const result = await deliverMonthlyPost(storage, newChannelDiscord, { ...baseInput, channelId: 'new-channel', channelVersion: 1 });
     expect(result).toEqual({ status: 'posted', messageId: 'new-channel-post' });
     const oldRow = await storage.get(0);
     expect(oldRow).toMatchObject({ channelId: 'old-channel', messageId: 'created-1' });
@@ -141,21 +145,34 @@ describe('deliverMonthlyPost', () => {
     const marchStorage = memoryStorage();
     const discord = fakeDiscord();
     await deliverMonthlyPost(februaryStorage, discord, baseInput);
-    await deliverMonthlyPost(marchStorage, discord, { ...baseInput, footerMarker: 'box-box-monthly:guild:2028-03:channel:v0' });
+    await deliverMonthlyPost(marchStorage, discord, baseInput);
     expect(await februaryStorage.get(0)).toMatchObject({ messageId: 'created-1' });
     expect(await marchStorage.get(0)).toMatchObject({ messageId: 'created-1' });
   });
 
-  it('rejects a digest that would leave no room for the reconciliation footer marker', async () => {
+  it('delivers without reserving any reconciliation footer characters', async () => {
     const storage = memoryStorage();
     const discord = fakeDiscord();
-    const huge = { ...message(), embeds: [{ title: 't', description: 'x'.repeat(5990), color: 1 }] };
-    await expect(deliverMonthlyPost(storage, discord, { ...baseInput, message: huge })).rejects.toThrow(/budget/i);
-    expect(discord.create).not.toHaveBeenCalled();
+    const huge = { ...message(), embeds: [{ title: 't', description: 'x'.repeat(3999), color: 1 }, { title: 't', description: 'x'.repeat(1999), color: 1 }] };
+    expect(await deliverMonthlyPost(storage, discord, { ...baseInput, message: huge })).toEqual({ status: 'posted', messageId: 'created-1' });
+    expect(discord.create).toHaveBeenCalledWith('channel', huge);
   });
 });
 
 describe('createSqlitePostStorage', () => {
+  it('loads a legacy footer_marker row and edits only its saved ID with footer-free replacement embeds', async () => {
+    const legacy = { channel_version: 0, channel_id: 'channel', status: 'posted', attempted: 1, message_id: 'legacy-id', footer_marker: baseInput.footerMarker, updated_at: 'old' };
+    const sql = { exec: vi.fn((query: string) => query.startsWith('SELECT') ? [legacy] : []) };
+    const storage = createSqlitePostStorage(sql);
+    const discord = fakeDiscord();
+    expect(await deliverMonthlyPost(storage, discord, baseInput)).toEqual({ status: 'posted', messageId: 'legacy-id' });
+    expect(discord.edit).toHaveBeenCalledWith('channel', 'legacy-id', message());
+    expect(discord.create).not.toHaveBeenCalled();
+    expect(discord.listRecent).not.toHaveBeenCalled();
+    expect(sql.exec.mock.calls.every(([query]) => !/DROP|DELETE|UPDATE|INSERT/.test(query))).toBe(true);
+    expect(legacy.footer_marker).toBe(baseInput.footerMarker);
+  });
+
   it('round-trips an intent row through exec-based SQL calls', async () => {
     const rows = new Map<number, Record<string, unknown>>();
     const sql = {
@@ -198,6 +215,47 @@ describe('MonthlyRacePosts durable object', () => {
   function deliverRequest(body: unknown): Request {
     return new Request('https://monthly.internal/deliver', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   }
+
+  it('never creates again after a SQL message-ID save failure, including after object restart', async () => {
+    const ctx = fakeCtx();
+    const exec = ctx.storage.sql.exec.getMockImplementation()!;
+    ctx.storage.sql.exec.mockImplementation((query, ...args) => {
+      if (query.startsWith('INSERT') && args[4]) throw new Error('SQL write failed');
+      return exec(query, ...args);
+    });
+    const request = vi.fn().mockImplementation(async () => Response.json({ id: 'landed-but-not-saved' }));
+    vi.stubGlobal('fetch', request);
+    try {
+      const body = { guildId: 'guild', month: '2028-02', channelId: 'channel', channelVersion: 0, message: message() };
+      const instance = new MonthlyRacePosts(ctx, { DISCORD_TOKEN: 'fixture' });
+      const first = await instance.fetch(deliverRequest(body));
+      expect(first.status).toBe(502);
+      expect(await first.json()).toMatchObject({ error: expect.stringMatching(/operator.*message ID.*storage/i) });
+      expect((await instance.fetch(deliverRequest(body))).status).toBe(502);
+      const restarted = new MonthlyRacePosts(ctx, { DISCORD_TOKEN: 'fixture' });
+      expect((await restarted.fetch(deliverRequest(body))).status).toBe(502);
+      expect(request).toHaveBeenCalledTimes(1);
+      expect(request.mock.calls[0][1].method).toBe('POST');
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it('sends nothing when SQL fails before the attempted intent is persisted', async () => {
+    const ctx = fakeCtx();
+    const exec = ctx.storage.sql.exec.getMockImplementation()!;
+    ctx.storage.sql.exec.mockImplementation((query, ...args) => {
+      if (query.startsWith('INSERT')) throw new Error('SQL unavailable');
+      return exec(query, ...args);
+    });
+    const request = vi.fn();
+    vi.stubGlobal('fetch', request);
+    try {
+      const instance = new MonthlyRacePosts(ctx, { DISCORD_TOKEN: 'fixture' });
+      const body = { guildId: 'guild', month: '2028-02', channelId: 'channel', channelVersion: 0, message: message() };
+      await expect(instance.fetch(deliverRequest(body))).rejects.toThrow('SQL unavailable');
+      await expect(instance.fetch(deliverRequest(body))).rejects.toThrow('SQL unavailable');
+      expect(request).not.toHaveBeenCalled();
+    } finally { vi.unstubAllGlobals(); }
+  });
 
   it('accepts the two-argument fetch(url, init) form used by real DurableObjectStub callers', async () => {
     const instance = new MonthlyRacePosts(fakeCtx(), { DISCORD_TOKEN: 'fixture' });

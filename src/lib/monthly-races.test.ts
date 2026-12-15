@@ -18,7 +18,7 @@ const event = (name: string, startDate: string, category: RaceEvent['category'] 
 
 // Fake Durable Object binding boundary: a real MonthlyRacePosts instance per
 // idFromName key, backed by an in-memory stand-in for ctx.storage.sql. This
-// exercises the real delivery/reconciliation logic end to end; only the
+// exercises the real message-ID delivery logic end to end; only the
 // Cloudflare SQLite storage engine and global fetch (Discord) are faked.
 function fakeSql() {
   const rows = new Map<number, Record<string, unknown>>();
@@ -61,6 +61,11 @@ const interaction = (name: string, options: { name: string; value: string }[] = 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('rendering', () => {
+  it.each([['2026-12', 'December 2026'], ['2027-01', 'January 2027'], ['2027-12', 'December 2027']])('uses a UTC-safe English month title for %s in preview and public output', (month, label) => {
+    for (const includeCoverage of [true, false]) {
+      expect(monthly.renderRaceDigest({ ...digest(), month }, { includeCoverage }).embeds[0].title).toBe(`Real-world races · ${label}`);
+    }
+  });
   it('renders watch-label parentheses without visible backslash escapes', () => {
     const input = { ...event('Endurance race', '2028-02-15'), watchUrl: 'https://example.org/watch', watchLabel: 'Official watch hub (availability/region varies)' };
     const text = monthly.renderRaceDigest(digest([input]), { includeCoverage: false }).embeds[0].description;
@@ -98,13 +103,12 @@ describe('rendering', () => {
       for (const embed of message.embeds) expect(embed.description.length).toBeLessThanOrEqual(4096);
     }
   });
-  it('always leaves room for a real reconciliation footer marker after embedWithFooter attaches it', async () => {
-    const { embedWithFooter, footerMarkerFor } = await import('./monthly-delivery.js');
+  it('fits large preview coverage and event lists within the full embed budget without footers', () => {
     const events = Array.from({ length: 35 }, (_, i) => ({ ...event(`${'x'.repeat(100)}${i}`, '2028-02-15'), series: 'y'.repeat(10) }));
     const gaps = Array.from({ length: 35 }, (_, i) => `${'z'.repeat(60)}${i}`);
     const message = monthly.renderRaceDigest({ ...digest(events), gaps });
-    const marker = footerMarkerFor('999999999999999999', '2028-02', '888888888888888888', 99999);
-    expect(() => embedWithFooter(message, marker)).not.toThrow();
+    expect(message.embeds.reduce((sum, embed) => sum + embed.title.length + embed.description.length, 0)).toBeLessThanOrEqual(6000);
+    expect(message.embeds.every((embed) => !('footer' in embed))).toBe(true);
   });
   it('fits distinct event URLs and long gap lists into the same single message', () => {
     const events = Array.from({ length: 100 }, (_, i) => ({ ...event(`Race ${i}`, '2028-02-20'), sourceUrl: `https://example.org/official/race-${i}-${'x'.repeat(80)}` }));
@@ -133,6 +137,7 @@ describe('posting', () => {
     const input = digest([event('Endurance race', '2028-02-15')]);
     const reply = vi.fn();
     await monthly.handleRaces(interaction('preview'), env, reply, async () => input, new Date('2028-02-01T17:00:00Z'));
+    expect(reply.mock.calls[0][0].embeds[0].title).toBe('Real-world races · February 2028');
     expect(reply.mock.calls[0][0].embeds[1].title).toBe('Checked sources & coverage');
     const request = vi.fn().mockImplementation(async () => Response.json({ id: 'message' }));
     vi.stubGlobal('fetch', request);
@@ -142,9 +147,12 @@ describe('posting', () => {
     for (const call of request.mock.calls) {
       const body = JSON.parse(call[1].body);
       expect(body.embeds).toHaveLength(1);
+      expect(body.embeds[0].title).toBe('Real-world races · February 2028');
       expect(body.embeds[0].description).toContain('Endurance race');
       expect(body.embeds[0].description).toContain('[Official source]');
-      expect(body.embeds[0].footer.text).toContain('box-box-monthly:');
+      expect(body.embeds.every((embed: Record<string, unknown>) => !('footer' in embed))).toBe(true);
+      expect(JSON.stringify(body)).not.toContain('box-box-monthly:');
+      expect(body.allowed_mentions.parse).toEqual([]);
       expect(JSON.stringify(body)).not.toContain('Checked sources & coverage');
       expect(JSON.stringify(body)).not.toContain('Fixture source unavailable');
     }
@@ -157,6 +165,18 @@ describe('posting', () => {
     vi.stubGlobal('fetch', request);
     await expect(monthly.postRaceDigest(env, 'guild', digest())).rejects.toThrow('MONTHLY_POSTS');
     expect(request).not.toHaveBeenCalled();
+  });
+  it('does not rely on KV delivery writes and keeps editing the durable ID when KV puts fail', async () => {
+    const { env, stored } = setup();
+    stored.set('monthly:guild:guild', { channelId: 'channel', enabled: true });
+    vi.mocked(env.CONFIG.put).mockRejectedValue(new Error('KV write unavailable'));
+    const request = vi.fn().mockImplementation(async () => Response.json({ id: 'durable-id' }));
+    vi.stubGlobal('fetch', request);
+    await monthly.postRaceDigest(env, 'guild', digest());
+    await monthly.postRaceDigest(env, 'guild', digest());
+    expect(env.CONFIG.put).not.toHaveBeenCalled();
+    expect(request.mock.calls.map(([, init]) => init.method)).toEqual(['POST', 'PATCH']);
+    expect(request.mock.calls[1][0]).toContain('/messages/durable-id');
   });
   it('creates once then edits the same durable intent on repeat posts', async () => {
     const { env, stored } = setup();
@@ -183,27 +203,27 @@ describe('posting', () => {
         throw new Error('connection reset'); // response lost even though Discord created the message
       }
       if (method === 'PATCH') return Response.json({ id: 'created-1' });
-      return Response.json(created); // GET history listing for reconciliation
+      return Response.json(created); // Must never be fetched, even if a message exists.
     });
     vi.stubGlobal('fetch', request);
     await expect(monthly.postRaceDigest(env, 'guild', digest())).rejects.toThrow();
     const postsAfterFirstFailure = request.mock.calls.filter(([, init]) => init.method === 'POST').length;
     expect(postsAfterFirstFailure).toBe(1);
-    // Retry: must reconcile against channel history (GET), never issue a second POST.
-    await monthly.postRaceDigest(env, 'guild', digest());
+    // Retry: no history lookup and no second POST, even if the original landed.
+    await expect(monthly.postRaceDigest(env, 'guild', digest())).rejects.toThrow();
     const posts = request.mock.calls.filter(([, init]) => init.method === 'POST');
     const gets = request.mock.calls.filter(([, init]) => (init.method ?? 'GET') === 'GET');
     expect(posts).toHaveLength(1);
-    expect(gets.length).toBeGreaterThan(0);
+    expect(gets).toHaveLength(0);
   });
-  it('fails closed without sending when no prior intent exists to reconcile and the binding reports nothing', async () => {
+  it('fails closed on retry even when the initial create never landed', async () => {
     const { env, stored } = setup();
     stored.set('monthly:guild:guild', { channelId: 'channel', enabled: true });
     const request = vi.fn(async (url: string, init: RequestInit) => {
       const method = init.method ?? 'GET';
       if (url.includes('/users/@me')) return Response.json({ id: 'bot-self' });
       if (method === 'POST') throw new Error('timeout'); // nothing ever created
-      return Response.json([]); // reconciliation finds nothing
+      return Response.json([]); // Must never fetch history to guess the outcome.
     });
     vi.stubGlobal('fetch', request);
     await expect(monthly.postRaceDigest(env, 'guild', digest())).rejects.toThrow();
@@ -291,6 +311,20 @@ describe('posting', () => {
 
 
 describe('commands', () => {
+  it('tells the operator storage repair is required after a lost create response', async () => {
+    const { env, stored } = setup();
+    stored.set('monthly:guild:guild', { channelId: 'channel', enabled: true });
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const request = vi.fn().mockRejectedValue(new Error('response lost'));
+    vi.stubGlobal('fetch', request);
+    const reply = vi.fn();
+    const research = async () => digest();
+    await monthly.handleRaces(interaction('post'), env, reply, research, new Date('2028-02-01T17:00:00Z'));
+    expect(reply.mock.calls.at(-1)?.[0]).toMatch(/operator.*message ID.*SQLite storage/i);
+    expect(reply.mock.calls.at(-1)?.[0]).toContain('Retrying alone will not recover');
+    await monthly.handleRaces(interaction('post'), env, reply, research, new Date('2028-02-01T17:00:00Z'));
+    expect(request).toHaveBeenCalledTimes(1);
+  });
   it('hides a series from the digest without removing its saved source or events', async () => {
     const { env, stored } = setup();
     stored.set('monthly:catalog:guild', { events: [], sources: [], hiddenSeries: ['F1'] });
