@@ -209,7 +209,7 @@ when a valid season has zero target-month events: emptiness is not evidence of a
 cancellation. Explicit cancellation/removal reconciliation is not implemented.
 Missing watch pages remove watch links without invalidating verified dates.
 
-Rendered digests distinguish read time from data age and show oldest data,
+Private previews distinguish read time from data age and show oldest data,
 never-verified sources, failed refresh count and bounded per-source coverage
 notes. No automatic freshness guarantee is implied. The 2027 WEC/IndyCar/NASCAR
 articles are pinned; next-year discovery is not automatic. KV is eventually
@@ -245,17 +245,20 @@ and special events, chronologically within each group. Dates are event dates or
 weekends, **not exact race start times**. Each event has an adjacent source
 citation; available verified watch-information links are included. User-supplied
 events are labeled User-confirmed, not independently verified. Checked time and
-source/coverage gaps remain visible, including when no events are found.
+source/coverage gaps remain visible in private previews, including when no events are found.
+Public posts omit the "Checked sources & coverage" embed but retain per-race
+source/watch links, provisional or user-confirmed labels, and the omitted count.
 Unavailable, changed or unparseable pages are not filled in with invented races.
 
 Each server gets **one public Discord message per target month**, delivered by
 a dedicated `MonthlyRacePosts` Durable Object (one instance per guild+month).
 Manual and cron reruns edit that message, including a next-month post when that month
-arrives. The message uses two embeds with at most 4096 characters per description
-and 6000 total embed characters. Priority events are selected to fit; a visible
+arrives. Public messages use one race-list embed; private previews add a second
+coverage embed. Each description is at most 4096 characters, with 6000 total
+embed characters. Priority events are selected to fit; a visible
 **Omitted** count and official-calendar links cover additional events rather than
-sending overflow messages. Checked time and source gaps retain reserved space.
-Large gap lists and source lists are visibly summarized with omitted-item counts,
+sending overflow messages. Private previews reserve space for checked time and
+source gaps. Large preview gap lists and source lists are visibly summarized with omitted-item counts,
 never split into extra messages. The bot needs **View Channel**, **Send Messages**,
 **Embed Links** and **Read Message History** in the chosen channel; the last is
 required for delivery reconciliation (see below).
