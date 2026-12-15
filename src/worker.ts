@@ -3,6 +3,9 @@ import { boxBoxCommand } from './commands/box-box.js';
 import { statsCommand } from './commands/stats.js';
 import { trackInsightsCommand } from './commands/track-insights.js';
 import { weeklyCommand } from './commands/weekly.js';
+import { racesCommand } from './commands/races.js';
+import { handleRaces, syncMonthlyGuilds, type RaceMessage } from './lib/monthly-races.js';
+import { MonthlyRacePosts } from './lib/monthly-delivery.js';
 import { generatePepTalk, generateTrackInsights } from './lib/gemini.js';
 import { fetchCareerStats, formatCareerStatsSummary } from './lib/iracing-stats.js';
 import { buildTrackVideoLinks } from './lib/track-links.js';
@@ -14,9 +17,13 @@ export interface Env {
   DISCORD_PUBLIC_KEY: string;
   GEMINI_API_KEY: string;
   GEMINI_MODEL: string;
+  TAVILY_API_KEY?: string;
   DISCORD_TOKEN: string;
   CONFIG: KVNamespace;
+  MONTHLY_POSTS: DurableObjectNamespace;
 }
+
+export { MonthlyRacePosts };
 
 const DEADLINE_MS = 25_000;
 
@@ -191,6 +198,22 @@ export default {
         ctx.waitUntil(runDeferred(interaction, () => handleTrackInsights(interaction, env)));
         return jsonResponse({ type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE });
       }
+      if (interaction.data?.name === racesCommand.name) {
+        ctx.waitUntil(runDeferred(interaction, async () => {
+          await handleRaces(interaction, env, async (message: string | RaceMessage) => {
+            const payload = typeof message === 'string' ? { content: message.slice(0, 2000), embeds: [], allowed_mentions: { parse: [] } } : message;
+            const url = `https://discord.com/api/v10/webhooks/${interaction.application_id}/${interaction.token}/messages/@original`;
+            const response = await fetch(url, {
+              method: 'PATCH',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ ...payload, flags: 64 }),
+              signal: AbortSignal.timeout(10_000),
+            });
+            if (!response.ok) throw new Error(`Monthly interaction reply failed: ${response.status}`);
+          });
+        }));
+        return jsonResponse({ type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE, data: { flags: 64 } });
+      }
       if (interaction.data?.name === weeklyCommand.name) {
         ctx.waitUntil(runDeferred(interaction, () => handleWeekly(interaction, env, (content) => editOriginalResponse(interaction.application_id, interaction.token, content))));
         return jsonResponse({ type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE, data: { flags: 64 } });
@@ -208,10 +231,10 @@ export default {
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     const hour = new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Denver' }).format(controller.scheduledTime);
     if (hour !== '10') return;
-    ctx.waitUntil(
-      syncAllGuilds(env).catch((err) => {
-        console.error('weekly sync failed:', err);
-      }),
-    );
+    if (controller.cron === '0 16,17 1 * *') {
+      ctx.waitUntil(syncMonthlyGuilds(env, new Date(controller.scheduledTime)).catch((err) => console.error('monthly races sync failed:', err)));
+    } else if (controller.cron === '0 16,17 * * MON') {
+      ctx.waitUntil(syncAllGuilds(env).catch((err) => console.error('weekly sync failed:', err)));
+    }
   },
 };
