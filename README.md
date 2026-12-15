@@ -1,6 +1,6 @@
 # Box Box Bot
 
-A Discord bot with four commands:
+A Discord bot with five commands:
 
 - **`/box-box`** — talks shit and hypes you up before your iRacing race. Tell
   it your name, track, series/car, mood, and any extra context, and Gemini
@@ -17,7 +17,10 @@ A Discord bot with four commands:
 - **`/weekly`** — posts this week's tracks for the series you pick (see
   [Weekly posts](#weekly-posts)).
 
-The first three commands are stateless. Only `/weekly` stores anything, its
+- **`/races`** — researches official calendars and publishes a monthly real-world
+  race digest (see [Monthly real-world races](#monthly-real-world-races)).
+
+The first three commands are stateless. `/weekly` and `/races` store independent
 per-server settings in Workers KV.
 
 ## A note on data sources
@@ -92,6 +95,219 @@ Test the cron locally with `npx wrangler dev --test-scheduled` and hit
 `/__scheduled`. The run is skipped unless it is currently 10 AM Mountain, so
 temporarily remove the hour check in `src/worker.ts` to force it.
 
+## Monthly real-world races
+
+`/races` requires **Manage Server** and is unavailable in DMs. Configure each
+server explicitly; there is no global destination channel. For the requested
+server, choose channel ID `1558370008034189424` in Discord with
+`/races channel channel:<#1558370008034189424>`. This only saves the channel and
+enables scheduling: **it does not publish immediately**. No live settings are
+written by installing this feature.
+
+- `/races preview month:this` privately previews the month that has started.
+  `month:next` previews next month. The preview is ephemeral and never sends
+  a message to the configured channel.
+- `/races refresh month:this` fetches the built-in official calendars now and saves
+  normalized JSON only. `month:next` refreshes next month. No API keys or channel
+  configuration are required; the reply is private and this command never posts
+  or edits the public digest. Follow with preview, then post when desired.
+- `/races post month:this` publishes now, or edits that month's existing digest.
+  `month:next` explicitly publishes next month. The month option defaults to
+  `this`; manual next-month operations do not suppress the following cron.
+- `/races status` shows the destination and schedule state.
+- `/races add name:<series> url:<calendar>` follows an official calendar for
+  live research (`/races source-add` is an identical alias). This requires
+  Worker secrets `TAVILY_API_KEY` and `GEMINI_API_KEY` to be set first; without
+  them the reply explains how to set them (see
+  [Live discovery setup](#live-discovery-setup)) and nothing is saved, so a
+  followed calendar is never silently stored without the ability to research
+  it. Use the calendar's exact canonical public HTTPS URL; it is saved as an
+  admin-approved source, not automatically declared official, and research
+  still needs evidence from it. The bounded per-run search query may defer
+  some calendars, reported as a gap.
+- `/races sources` lists saved calendars; `/races source-remove id:<id>` stops
+  following one.
+- `/races event-add name:<event> series:<series> start:YYYY-MM-DD url:<event-source>`
+  is the secondary, manual fallback: add one event yourself with dates you
+  confirm, no API keys required. Optional `end`, `category` and `watch-url`
+  fields cover multi-day races and viewing information. Supplying dates is
+  your confirmation; they are labeled User-confirmed, not machine-verified.
+  Adding the same source URL and start date updates the saved event.
+- `/races list` shows saved event IDs; `/races remove id:<id>` removes one.
+- `/races hide series:<name>` removes a series from future digests without
+  deleting its saved source or events; `/races show series:<name>` reverses
+  it. Both work without API keys and recognize built-in series under common
+  names (for example `F1`, `IMSA`, `WEC`, `IndyCar`, `NASCAR Cup`, regional GT
+  World Challenge tours, IGTC and 24H Series) as well as your own saved
+  series, matched on the exact normalized name — no fuzzy matching. A race
+  merged from multiple affiliated championships (for example a round counted
+  in both GT World Challenge Europe and the Intercontinental GT Challenge) is
+  hidden only when every one of its affiliations is hidden.
+- `/races series-list` lists known and saved series with their hidden/visible
+  state.
+- Catalog and visibility changes do not post or edit history immediately. Run
+  `/races post` for the target month to apply them; preview remains private.
+- `/races stop` disables scheduling but preserves the channel and all historical
+  messages. Selecting a channel again re-enables scheduling. Explicit manual
+  posts remain available while scheduling is stopped.
+
+On the **first of every month at 10 AM America/Denver**, the bot builds the
+digest for the month just started, not next month. The monthly trigger `0 16,17 1 * *` fires at
+both UTC candidates; only the 10 AM Mountain invocation acts. The trigger's
+`scheduledTime` determines the hour and target month, including DST and year
+rollovers. Exact cron-expression routing keeps monthly and weekly jobs separate.
+
+Built-in schedules load normalized checked-in JSON plus last-good JSON overrides
+from `CONFIG`. Preview, post and monthly cron do **not** fetch official HTML; use
+`/races refresh` to recheck those calendars explicitly. On-request web discovery
+still uses Tavily search and the existing Gemini model to extract candidate events
+from returned source passages. That discovery runs on preview/post and cron,
+not during the built-in calendar refresh. Search results are restricted to known official domains and explicitly
+saved per-server sources. Extracted entries must pass source, date and literal
+excerpt checks. This is not a guarantee of exhaustive coverage or independent
+fact-checking of every source.
+
+### JSON calendars and reusable fetcher
+
+`src/lib/calendars/2027.json` stores actual normalized records such as
+`{name, series, category, startDate, endDate, sourceUrl, ...}`, not HTML strings.
+It contains 102 source records before deduplication: 60 GT/endurance, 24 F1,
+and 18 IndyCar. They were parsed with the existing adapters from genuine
+2026-12-15 captures before removing all checked-in external HTML. Source metadata
+includes the capture day, original fixture digest and provenance. The original
+exact verification times were not retained, so `verifiedAt` is null rather than
+an invented midnight timestamp. NASCAR and standalone Nürburgring have no verified
+baseline records. The synthetic NASCAR parser examples are never runtime data.
+See the provenance notes under `src/lib/fixtures/races-gt/` and `races-major/`.
+
+The exported `refreshRaceCalendar(month, store, options?)` in
+`src/lib/race-calendar.ts` is callable independently of Discord:
+
+```ts
+import { refreshRaceCalendar, loadRaceCalendar } from './src/lib/race-calendar.js';
+
+// Worker: env.CONFIG is the existing KV binding. No Discord token/providers used.
+const refreshed = await refreshRaceCalendar('2027-01', env.CONFIG);
+const nextRead = await loadRaceCalendar('2027-01', env.CONFIG);
+```
+
+A store needs only KV-compatible `get(key, 'json')` and `put(key, json)` methods.
+For a local read-only-network smoke, use an in-memory store instead of a live KV
+binding; `options.fetcher`, `options.sources`, `options.now` and `options.deadline`
+allow bounded testing or an explicit source subset. Call the real registries
+(`calendarSources(year)`) for real source checks, not synthetic parser data.
+The fetcher returns a normalized `RaceDigest`; it never calls Discord. The
+user-facing at-any-time entry point is `/races refresh [month:this|next]`.
+
+Refresh uses the existing HTTPS official-host allowlist, redirect checks, 2 MB
+body cap, six-source batches and 6-second request timeout, with a shared
+18-second fetch deadline. HTML is transient parse input, never stored in KV or
+the repo. A complete, valid, **nonempty target-month** result replaces only that
+source/month's data. Empty, failed or partially invalid results retain last-good
+records (or the checked-in baseline), keep the original verified timestamp and
+record a separate failed check time/reason. This deliberately also retains data
+when a valid season has zero target-month events: emptiness is not evidence of a
+cancellation. Explicit cancellation/removal reconciliation is not implemented.
+Missing watch pages remove watch links without invalidating verified dates.
+
+Rendered digests distinguish read time from data age and show oldest data,
+never-verified sources, failed refresh count and bounded per-source coverage
+notes. No automatic freshness guarantee is implied. The 2027 WEC/IndyCar/NASCAR
+articles are pinned; next-year discovery is not automatic. KV is eventually
+consistent, so another location can briefly read older data after a refresh;
+concurrent refreshes are last-write-wins (delivery serialization is separate).
+Provider discovery remains live and ephemeral; `/races add` still requires both
+Tavily and Gemini keys, unchanged. No new dependencies or secrets are needed for
+built-in refresh. Refresh does not change hidden-series, saved events, channels
+or historical messages.
+
+Parser unit tests now use explicitly synthetic **inline** markup, with stale-year,
+invalid-date/month, conflicting-season, testing/support-series and blocked-page
+negatives. They no longer test captured real HTML compatibility. Separate JSON
+schema/date/count/digest tests protect the normalized genuine baseline; the live
+fetch smoke checks current markup only when actually run.
+
+### Live discovery setup
+
+Live discovery (`/races add`/`source-add`, and on-request search generally)
+requires Worker secrets `TAVILY_API_KEY` and `GEMINI_API_KEY`.
+The Gemini key is already used by other commands; Tavily is an additional service
+and its search credits, along with Gemini inference, may incur provider charges.
+No search key or billing setup is created by this change. Set it securely with
+`npx wrangler secret put TAVILY_API_KEY` after reviewing provider quotas; never
+commit or paste keys into chat. Without credentials, `/races add`/`source-add`
+is blocked with setup instructions in the reply and nothing is saved; existing
+built-in calendars and manually added events (`/races event-add`) keep working,
+and the digest explicitly marks live discovery unavailable rather than omitting
+the gap silently.
+
+GT3, IMSA, WEC and other endurance events appear before major NASCAR, IndyCar, F1
+and special events, chronologically within each group. Dates are event dates or
+weekends, **not exact race start times**. Each event has an adjacent source
+citation; available verified watch-information links are included. User-supplied
+events are labeled User-confirmed, not independently verified. Checked time and
+source/coverage gaps remain visible, including when no events are found.
+Unavailable, changed or unparseable pages are not filled in with invented races.
+
+Each server gets **one public Discord message per target month**, delivered by
+a dedicated `MonthlyRacePosts` Durable Object (one instance per guild+month).
+Manual and cron reruns edit that message, including a next-month post when that month
+arrives. The message uses two embeds with at most 4096 characters per description
+and 6000 total embed characters. Priority events are selected to fit; a visible
+**Omitted** count and official-calendar links cover additional events rather than
+sending overflow messages. Checked time and source gaps retain reserved space.
+Large gap lists and source lists are visibly summarized with omitted-item counts,
+never split into extra messages. The bot needs **View Channel**, **Send Messages**,
+**Embed Links** and **Read Message History** in the chosen channel; the last is
+required for delivery reconciliation (see below).
+
+Monthly settings use `monthly:guild:<guildId>`; the Durable Object binding
+`MONTHLY_POSTS` tracks each guild+month's message delivery intent in its own
+SQLite storage, independently of weekly settings. Cron walks all KV config pages
+and shares research results across guilds with matching saved source lists.
+Built-in calendar overrides use `races:calendar:v1:<YYYY-MM>:<sourceId>`, never a
+guild config key; followed calendars and discovered events are not written to
+this shared cache. Followed-source discovery remains scoped to each guild catalog.
+Saved events, sources and hidden series use `monthly:catalog:<guildId>` and
+survive post refreshes. Individual events are filtered by overlap with the
+target month, then by hidden series, before rendering.
+Built-in WEC/IndyCar/NASCAR article sources are currently season-specific to 2027,
+and other calendar URLs/templates can change. A future season needs new verified
+source discovery or adapter updates; old-year events are rejected rather than
+relabeled. IMSA and NASCAR may block direct requests; those failures remain gaps.
+
+### Delivery reliability
+
+Posting goes through a `MonthlyRacePosts` Durable Object, one instance per
+guild+month (`idFromName('<guildId>:<month>')`), so concurrent or repeated
+delivery attempts for the same guild/month are serialized and can never race
+into two Discord creates. Before creating a message, the object persists its
+intent to SQLite storage; a lost response from a successful create is reconciled
+on the next attempt by reading recent channel history (bounded to 3 pages of 100
+messages) for a message from the bot's own account carrying a matching embed
+footer marker (`box-box-monthly:<guildId>:<month>:<channelId>:v<channelVersion>`),
+rather than posting again. If no matching message is found, delivery fails
+closed with an operator-reconciliation error instead of guessing. A `404` on an
+existing message (deleted) is replaced with one fresh post. Changing channels
+starts a new delivery intent for the new destination without touching the old
+channel's history. This is resumable, fail-closed best-effort delivery: a lost
+Discord response with no reconcilable trace, or a Durable Object outage, can
+leave a month's post pending rather than guaranteeing a literal mathematical
+exactly-once send, but it does rule out automatic duplicate creates. `MONTHLY_POSTS`
+must be configured (see `wrangler.toml`); if the binding is absent, posting fails
+closed with no Discord request rather than falling back to an unserialized path.
+
+Offline orchestration smoke (fixture research, mocked KV/Discord; no live writes):
+
+```bash
+npx vitest run src/lib/monthly-races.test.ts src/lib/monthly-delivery.test.ts src/lib/race-catalog.test.ts
+npm run typecheck
+npm run lint
+```
+
+Actual Discord posting, permissions and deployed cron delivery require credentials
+and a separately authorized deployment; offline tests are not that live smoke.
+
 ## 1. Discord Developer Portal Setup
 
 1. Go to the [Discord Developer Portal](https://discord.com/developers/applications) and create a **New Application**.
@@ -106,7 +322,7 @@ temporarily remove the hour check in `src/worker.ts` to force it.
 Two separate env files, because two different runtimes are involved:
 
 - **`.env`** — used only by the Node-based `deploy-commands` script (`DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `DISCORD_GUILD_ID`).
-- **`.dev.vars`** — used by `wrangler dev` to emulate the Worker's secrets locally (`DISCORD_PUBLIC_KEY`, `GEMINI_API_KEY`).
+- **`.dev.vars`** — used by `wrangler dev` to emulate the Worker's secrets locally (`DISCORD_PUBLIC_KEY`, `GEMINI_API_KEY`, optionally `TAVILY_API_KEY` for `/races` live discovery).
 
 ```bash
 npm install
@@ -157,6 +373,7 @@ requests and KV writes without contacting either service.
 | `DISCORD_TOKEN` | Worker | same bot token, used to post the weekly schedule |
 | `GEMINI_API_KEY` | Worker | free tier via [Google AI Studio](https://aistudio.google.com/apikey) |
 | `GEMINI_MODEL` | Worker | set in `wrangler.toml` `[vars]`, defaults to `gemini-3.1-flash-lite` — a lite model was chosen deliberately for its much higher free-tier request quota than newer flagship Flash models. Google has repeatedly retired free-tier model IDs out from under existing code (this is the third default we've had to change) — if pep talks start 404ing, check [Google AI Studio](https://aistudio.google.com/) for a current model ID |
+| `TAVILY_API_KEY` | Worker | optional; enables `/races` live calendar discovery (search). Without it, `/races add`/`source-add` is blocked with setup instructions, and `/races event-add` plus built-in calendars still work. Get a key and review quotas at [Tavily](https://docs.tavily.com/documentation/quickstart); search credits and Gemini inference may incur provider charges |
 
 ## 4. Deployment (Cloudflare Workers)
 
@@ -164,8 +381,13 @@ requests and KV writes without contacting either service.
 npx wrangler login                        # one-time, opens a browser
 npx wrangler secret put DISCORD_PUBLIC_KEY
 npx wrangler secret put GEMINI_API_KEY
+npx wrangler secret put TAVILY_API_KEY    # optional, enables /races live discovery
 npm run deploy                            # wrangler deploy
 ```
+
+`wrangler deploy` also provisions the `MONTHLY_POSTS` Durable Object namespace
+and its SQLite storage migration automatically from `wrangler.toml`; no manual
+Durable Object setup is required.
 
 After the first deploy, copy the Worker's URL (printed by `wrangler deploy` —
 of the form `https://<worker-name>.<your-account-subdomain>.workers.dev`,
@@ -191,7 +413,12 @@ which also syncs the `DISCORD_PUBLIC_KEY`/`GEMINI_API_KEY` Worker secrets on
 every deploy. It needs these repo secrets: `CLOUDFLARE_API_TOKEN`,
 `DISCORD_PUBLIC_KEY`, `GEMINI_API_KEY`, `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`.
 It also re-registers global slash commands on every deploy (propagation can
-take up to ~1 hour, unlike guild-scoped dev commands).
+take up to ~1 hour, unlike guild-scoped dev commands). `TAVILY_API_KEY` is
+optional and intentionally not synced by this workflow: set it once with
+`npx wrangler secret put TAVILY_API_KEY` after a deploy if you want live
+discovery. Add it to the workflow's `secrets:`/`env:` blocks too only if you
+also add a corresponding non-empty repo secret — syncing an unset repo secret
+would overwrite an existing Worker secret with an empty value on every deploy.
 
 ## Adding Another Command
 

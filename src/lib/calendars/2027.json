@@ -1,0 +1,1346 @@
+{
+  "schemaVersion": 1,
+  "year": 2027,
+  "sources": [
+    {
+      "id": "gtwc-europe",
+      "label": "GT World Challenge Europe",
+      "sourceUrl": "https://www.gt-world-challenge-europe.com/calendar",
+      "capturedOn": "2026-12-15",
+      "verifiedAt": null,
+      "status": "captured",
+      "provenance": {
+        "fixture": "races-gt/europe.html",
+        "sha256": "a607eea9e862452d82ae1b4dd80b9dddf85db70aa952f5705dfe1f14a95e2510",
+        "note": "Normalized with existing official adapter before HTML removal. Capture day only; exact verification time not retained. Watch links parsed, not freshly checked."
+      },
+      "events": [
+        {
+          "name": "Circuit Paul Ricard (event weekend)",
+          "series": "GT World Challenge Europe",
+          "category": "GT & Endurance",
+          "startDate": "2027-04-15",
+          "endDate": "2027-04-18",
+          "venue": "Circuit Paul Ricard",
+          "sourceUrl": "https://www.gt-world-challenge-europe.com/event/259/circuit-paul-ricard",
+          "watchUrl": "https://www.gt-world-challenge-europe.com/watch-live",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Brands Hatch (event weekend)",
+          "series": "GT World Challenge Europe",
+          "category": "GT & Endurance",
+          "startDate": "2027-05-01",
+          "endDate": "2027-05-02",
+          "venue": "Brands Hatch",
+          "sourceUrl": "https://www.gt-world-challenge-europe.com/event/260/brands-hatch",
+          "watchUrl": "https://www.gt-world-challenge-europe.com/watch-live",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Imola (event weekend)",
+          "series": "GT World Challenge Europe",
+          "category": "GT & Endurance",
+          "startDate": "2027-05-21",
+          "endDate": "2027-05-23",
+          "venue": "Imola",
+          "sourceUrl": "https://www.gt-world-challenge-europe.com/event/266/imola",
+          "watchUrl": "https://www.gt-world-challenge-europe.com/watch-live",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "24 Hours of Spa (event weekend)",
+          "series": "GT World Challenge Europe",
+          "category": "GT & Endurance",
+          "startDate": "2027-06-24",
+          "endDate": "2027-06-27",
+          "venue": "24 Hours of Spa",
+          "sourceUrl": "https://www.gt-world-challenge-europe.com/event/258/crowdstrike-24-hours-of-spa",
+          "watchUrl": "https://www.gt-world-challenge-europe.com/watch-live",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Misano (event weekend)",
+          "series": "GT World Challenge Europe",
+          "category": "GT & Endurance",
+          "startDate": "2027-07-16",
+          "endDate": "2027-07-18",
+          "venue": "Misano",
+          "sourceUrl": "https://www.gt-world-challenge-europe.com/event/261/misano",
+          "watchUrl": "https://www.gt-world-challenge-europe.com/watch-live",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Magny-Cours (event weekend)",
+          "series": "GT World Challenge Europe",
+          "category": "GT & Endurance",
+          "startDate": "2027-07-30",
+          "endDate": "2027-08-01",
+          "venue": "Magny-Cours",
+          "sourceUrl": "https://www.gt-world-challenge-europe.com/event/262/magny-cours",
+          "watchUrl": "https://www.gt-world-challenge-europe.com/watch-live",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Nürburgring (event weekend)",
+          "series": "GT World Challenge Europe",
+          "category": "GT & Endurance",
+          "startDate": "2027-08-27",
+          "endDate": "2027-08-29",
+          "venue": "Nürburgring",
+          "sourceUrl": "https://www.gt-world-challenge-europe.com/event/263/n%C3%BCrburgring",
+          "watchUrl": "https://www.gt-world-challenge-europe.com/watch-live",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Zandvoort (event weekend)",
+          "series": "GT World Challenge Europe",
+          "category": "GT & Endurance",
+          "startDate": "2027-09-17",
+          "endDate": "2027-09-19",
+          "venue": "Zandvoort",
+          "sourceUrl": "https://www.gt-world-challenge-europe.com/event/264/zandvoort",
+          "watchUrl": "https://www.gt-world-challenge-europe.com/watch-live",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Budapest (event weekend)",
+          "series": "GT World Challenge Europe",
+          "category": "GT & Endurance",
+          "startDate": "2027-10-01",
+          "endDate": "2027-10-03",
+          "venue": "Budapest",
+          "sourceUrl": "https://www.gt-world-challenge-europe.com/event/267/Budapest",
+          "watchUrl": "https://www.gt-world-challenge-europe.com/watch-live",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Barcelona (event weekend)",
+          "series": "GT World Challenge Europe",
+          "category": "GT & Endurance",
+          "startDate": "2027-10-22",
+          "endDate": "2027-10-24",
+          "venue": "Barcelona",
+          "sourceUrl": "https://www.gt-world-challenge-europe.com/event/265/barcelona",
+          "watchUrl": "https://www.gt-world-challenge-europe.com/watch-live",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        }
+      ]
+    },
+    {
+      "id": "gtwc-america",
+      "label": "GT World Challenge America",
+      "sourceUrl": "https://www.gt-world-challenge-america.com/calendar",
+      "capturedOn": "2026-12-15",
+      "verifiedAt": null,
+      "status": "captured",
+      "provenance": {
+        "fixture": "races-gt/america.html",
+        "sha256": "366ec1d716d040e16398c46cf4451b7136e435760dda06c4a59dddc81589edbc",
+        "note": "Normalized with existing official adapter before HTML removal. Capture day only; exact verification time not retained. Watch links parsed, not freshly checked."
+      },
+      "events": [
+        {
+          "name": "Sonoma Raceway (event weekend)",
+          "series": "GT World Challenge America",
+          "category": "GT & Endurance",
+          "startDate": "2027-04-02",
+          "endDate": "2027-04-04",
+          "venue": "Sonoma Raceway",
+          "sourceUrl": "https://www.gt-world-challenge-america.com/event/121/sonoma-raceway",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Circuit of The Americas (event weekend)",
+          "series": "GT World Challenge America",
+          "category": "GT & Endurance",
+          "startDate": "2027-05-07",
+          "endDate": "2027-05-08",
+          "venue": "Circuit of The Americas",
+          "sourceUrl": "https://www.gt-world-challenge-america.com/event/122/texas-8-hour",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Watkins Glen International (event weekend)",
+          "series": "GT World Challenge America",
+          "category": "GT & Endurance",
+          "startDate": "2027-05-21",
+          "endDate": "2027-05-23",
+          "venue": "Watkins Glen International",
+          "sourceUrl": "https://www.gt-world-challenge-america.com/event/123/watkins-glen-international",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Michelin Raceway Road Atlanta (event weekend)",
+          "series": "GT World Challenge America",
+          "category": "GT & Endurance",
+          "startDate": "2027-06-18",
+          "endDate": "2027-06-20",
+          "venue": "Michelin Raceway Road Atlanta",
+          "sourceUrl": "https://www.gt-world-challenge-america.com/event/124/michelin-raceway-road-atlanta",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Road America (event weekend)",
+          "series": "GT World Challenge America",
+          "category": "GT & Endurance",
+          "startDate": "2027-08-27",
+          "endDate": "2027-08-29",
+          "venue": "Road America",
+          "sourceUrl": "https://www.gt-world-challenge-america.com/event/125/road-america",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Barber Motorsports Park (event weekend)",
+          "series": "GT World Challenge America",
+          "category": "GT & Endurance",
+          "startDate": "2027-09-10",
+          "endDate": "2027-09-12",
+          "venue": "Barber Motorsports Park",
+          "sourceUrl": "https://www.gt-world-challenge-america.com/event/126/barber-motorsports-park",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Indianapolis Motor Speedway (event weekend)",
+          "series": "GT World Challenge America",
+          "category": "GT & Endurance",
+          "startDate": "2027-10-01",
+          "endDate": "2027-10-03",
+          "venue": "Indianapolis Motor Speedway",
+          "sourceUrl": "https://www.gt-world-challenge-america.com/event/127/indianapolis-motor-speedway",
+          "verification": "official-calendar"
+        }
+      ]
+    },
+    {
+      "id": "gtwc-asia",
+      "label": "GT World Challenge Asia",
+      "sourceUrl": "https://www.gt-world-challenge-asia.com/calendar",
+      "capturedOn": "2026-12-15",
+      "verifiedAt": null,
+      "status": "captured",
+      "provenance": {
+        "fixture": "races-gt/asia.html",
+        "sha256": "569acf606d43221626117614a0f59f18e8034d326c06ccc7a142eff1c9bcc233",
+        "note": "Normalized with existing official adapter before HTML removal. Capture day only; exact verification time not retained. Watch links parsed, not freshly checked."
+      },
+      "events": [
+        {
+          "name": "Sepang International Circuit (event weekend)",
+          "series": "GT World Challenge Asia",
+          "category": "GT & Endurance",
+          "startDate": "2027-04-02",
+          "endDate": "2027-04-04",
+          "venue": "Sepang International Circuit",
+          "sourceUrl": "https://www.gt-world-challenge-asia.com/event/91/sepang",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Chang International Circuit (event weekend)",
+          "series": "GT World Challenge Asia",
+          "category": "GT & Endurance",
+          "startDate": "2027-04-30",
+          "endDate": "2027-05-02",
+          "venue": "Chang International Circuit",
+          "sourceUrl": "https://www.gt-world-challenge-asia.com/event/92/chang-international-circuit",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Suzuka International Circuit (event weekend)",
+          "series": "GT World Challenge Asia",
+          "category": "GT & Endurance",
+          "startDate": "2027-06-11",
+          "endDate": "2027-06-13",
+          "venue": "Suzuka International Circuit",
+          "sourceUrl": "https://www.gt-world-challenge-asia.com/event/93/suzuka-international-circuit",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Fuji International Speedway (event weekend)",
+          "series": "GT World Challenge Asia",
+          "category": "GT & Endurance",
+          "startDate": "2027-07-09",
+          "endDate": "2027-07-11",
+          "venue": "Fuji International Speedway",
+          "sourceUrl": "https://www.gt-world-challenge-asia.com/event/94/fuji-international-speedway",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Beijing Street Circuit (event weekend)",
+          "series": "GT World Challenge Asia",
+          "category": "GT & Endurance",
+          "startDate": "2027-10-01",
+          "endDate": "2027-10-03",
+          "venue": "Beijing Street Circuit",
+          "sourceUrl": "https://www.gt-world-challenge-asia.com/event/95/beijing-street-circuit",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Shanghai International Circuit (event weekend)",
+          "series": "GT World Challenge Asia",
+          "category": "GT & Endurance",
+          "startDate": "2027-10-22",
+          "endDate": "2027-10-24",
+          "venue": "Shanghai International Circuit",
+          "sourceUrl": "https://www.gt-world-challenge-asia.com/event/96/shanghai-international-circuit",
+          "verification": "official-calendar"
+        }
+      ]
+    },
+    {
+      "id": "gtwc-australia",
+      "label": "GT World Challenge Australia",
+      "sourceUrl": "https://www.gt-world-challenge-australia.com/calendar?filter_season_id=7",
+      "capturedOn": "2026-12-15",
+      "verifiedAt": null,
+      "status": "captured",
+      "provenance": {
+        "fixture": "races-gt/australia.html",
+        "sha256": "09155519642697fe0fb8f72c7d259e3afde6446fd21fd361a860eec5166f2d4c",
+        "note": "Normalized with existing official adapter before HTML removal. Capture day only; exact verification time not retained. Watch links parsed, not freshly checked."
+      },
+      "events": [
+        {
+          "name": "GT Festival Phillip Island (event weekend)",
+          "series": "GT World Challenge Australia",
+          "category": "GT & Endurance",
+          "startDate": "2027-04-16",
+          "endDate": "2027-04-18",
+          "venue": "GT Festival Phillip Island",
+          "sourceUrl": "https://www.gt-world-challenge-australia.com/event/30/gt-festival-phillip-island-2027",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "GT Festival The Bend (event weekend)",
+          "series": "GT World Challenge Australia",
+          "category": "GT & Endurance",
+          "startDate": "2027-05-28",
+          "endDate": "2027-05-30",
+          "venue": "GT Festival The Bend",
+          "sourceUrl": "https://www.gt-world-challenge-australia.com/event/31/GT-Festival-The-Bend-2027",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "GT Festival Sydney (event weekend)",
+          "series": "GT World Challenge Australia",
+          "category": "GT & Endurance",
+          "startDate": "2027-07-23",
+          "endDate": "2027-07-25",
+          "venue": "GT Festival Sydney",
+          "sourceUrl": "https://www.gt-world-challenge-australia.com/event/33/GT-Festival-Sydney-2027",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "GT Festival Queensland (event weekend)",
+          "series": "GT World Challenge Australia",
+          "category": "GT & Endurance",
+          "startDate": "2027-09-24",
+          "endDate": "2027-09-26",
+          "venue": "GT Festival Queensland",
+          "sourceUrl": "https://www.gt-world-challenge-australia.com/event/32/gt-festival-queensland-2027",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "GT Festival Bathurst (event weekend)",
+          "series": "GT World Challenge Australia",
+          "category": "GT & Endurance",
+          "startDate": "2027-10-29",
+          "endDate": "2027-10-31",
+          "venue": "GT Festival Bathurst",
+          "sourceUrl": "https://www.gt-world-challenge-australia.com/event/35/gt-festival-bathurst-2027",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Adelaide Grand Final (event weekend)",
+          "series": "GT World Challenge Australia",
+          "category": "GT & Endurance",
+          "startDate": "2027-11-25",
+          "endDate": "2027-11-28",
+          "venue": "Adelaide Grand Final",
+          "sourceUrl": "https://www.gt-world-challenge-australia.com/event/36/adelaide-grand-final",
+          "verification": "official-calendar"
+        }
+      ]
+    },
+    {
+      "id": "igtc",
+      "label": "Intercontinental GT Challenge",
+      "sourceUrl": "https://www.intercontinentalgtchallenge.com/calendar",
+      "capturedOn": "2026-12-15",
+      "verifiedAt": null,
+      "status": "captured",
+      "provenance": {
+        "fixture": "races-gt/igtc.html",
+        "sha256": "778151b53306f93a7254c0fd3a96a2bbf7ddcf4c965bf78554dd2f8a495f0d79",
+        "note": "Normalized with existing official adapter before HTML removal. Capture day only; exact verification time not retained. Watch links parsed, not freshly checked."
+      },
+      "events": [
+        {
+          "name": "Meguiar's Bathurst 12 Hour (event weekend)",
+          "series": "Intercontinental GT Challenge",
+          "category": "GT & Endurance",
+          "startDate": "2027-02-11",
+          "endDate": "2027-02-14",
+          "venue": "Meguiar's Bathurst 12 Hour",
+          "sourceUrl": "https://www.intercontinentalgtchallenge.com/event/155/bathurst-12-hour",
+          "watchUrl": "https://www.intercontinentalgtchallenge.com/watch-live",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Texas 8 Hour (event weekend)",
+          "series": "Intercontinental GT Challenge",
+          "category": "GT & Endurance",
+          "startDate": "2027-05-07",
+          "endDate": "2027-05-08",
+          "venue": "Texas 8 Hour",
+          "sourceUrl": "https://www.intercontinentalgtchallenge.com/event/159/texas-8-hour",
+          "watchUrl": "https://www.intercontinentalgtchallenge.com/watch-live",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "ADAC RAVENOL 24h Nürburgring (event weekend)",
+          "series": "Intercontinental GT Challenge",
+          "category": "GT & Endurance",
+          "startDate": "2027-05-27",
+          "endDate": "2027-05-30",
+          "venue": "ADAC RAVENOL 24h Nürburgring",
+          "sourceUrl": "https://www.intercontinentalgtchallenge.com/event/156/adac-ravenol-24h-nuerburgring",
+          "watchUrl": "https://www.intercontinentalgtchallenge.com/watch-live",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "24 Hours of Spa (event weekend)",
+          "series": "Intercontinental GT Challenge",
+          "category": "GT & Endurance",
+          "startDate": "2027-06-23",
+          "endDate": "2027-06-27",
+          "venue": "24 Hours of Spa",
+          "sourceUrl": "https://www.intercontinentalgtchallenge.com/event/157/24-hours-of-spa",
+          "watchUrl": "https://www.intercontinentalgtchallenge.com/watch-live",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Suzuka 1000km (event weekend)",
+          "series": "Intercontinental GT Challenge",
+          "category": "GT & Endurance",
+          "startDate": "2027-09-03",
+          "endDate": "2027-09-05",
+          "venue": "Suzuka 1000km",
+          "sourceUrl": "https://www.intercontinentalgtchallenge.com/event/158/suzuka-1000km",
+          "watchUrl": "https://www.intercontinentalgtchallenge.com/watch-live",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        }
+      ]
+    },
+    {
+      "id": "imsa",
+      "label": "IMSA WeatherTech SportsCar Championship",
+      "sourceUrl": "https://www.imsa.com/2027/schedule",
+      "capturedOn": "2026-12-15",
+      "verifiedAt": null,
+      "status": "captured",
+      "provenance": {
+        "fixture": "races-gt/imsa.html",
+        "sha256": "63c9bfd5f79b58ad55b71e2317c78490f7192cba5e874ba0d8147cf3e966391e",
+        "note": "Normalized with existing official adapter before HTML removal. Capture day only; exact verification time not retained. Watch links parsed, not freshly checked."
+      },
+      "events": [
+        {
+          "name": "Rolex 24 At Daytona (event weekend)",
+          "series": "IMSA WeatherTech SportsCar Championship",
+          "category": "GT & Endurance",
+          "startDate": "2027-01-27",
+          "endDate": "2027-01-31",
+          "sourceUrl": "https://www.imsa.com/events/2027-rolex-24-at-daytona?tab=schedule&series=weathertech",
+          "watchUrl": "https://www.imsa.com/events/2027-rolex-24-at-daytona?tab=watch",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Mobil 1 Twelve Hours of Sebring (event weekend)",
+          "series": "IMSA WeatherTech SportsCar Championship",
+          "category": "GT & Endurance",
+          "startDate": "2027-03-17",
+          "endDate": "2027-03-20",
+          "sourceUrl": "https://www.imsa.com/events/2027-sebring-international-raceway?tab=schedule&series=weathertech",
+          "watchUrl": "https://www.imsa.com/events/2027-sebring-international-raceway?tab=watch",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Acura Grand Prix of Long Beach (event weekend)",
+          "series": "IMSA WeatherTech SportsCar Championship",
+          "category": "GT & Endurance",
+          "startDate": "2027-04-16",
+          "endDate": "2027-04-17",
+          "sourceUrl": "https://www.imsa.com/events/2027-long-beach-street-circuit?tab=schedule&series=weathertech",
+          "watchUrl": "https://www.imsa.com/events/2027-long-beach-street-circuit?tab=watch",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "WeatherTech Raceway Laguna Seca (event weekend)",
+          "series": "IMSA WeatherTech SportsCar Championship",
+          "category": "GT & Endurance",
+          "startDate": "2027-04-30",
+          "endDate": "2027-05-02",
+          "sourceUrl": "https://www.imsa.com/events/2027-weathertech-raceway-laguna-seca?tab=schedule&series=weathertech",
+          "watchUrl": "https://www.imsa.com/events/2027-weathertech-raceway-laguna-seca?tab=watch",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Chevrolet Detroit Sports Car Classic (event weekend)",
+          "series": "IMSA WeatherTech SportsCar Championship",
+          "category": "GT & Endurance",
+          "startDate": "2027-06-04",
+          "endDate": "2027-06-05",
+          "sourceUrl": "https://www.imsa.com/events/2027-detroit-street-circuit?tab=schedule&series=weathertech",
+          "watchUrl": "https://www.imsa.com/events/2027-detroit-street-circuit?tab=watch",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Sahlen's Six Hours of The Glen (event weekend)",
+          "series": "IMSA WeatherTech SportsCar Championship",
+          "category": "GT & Endurance",
+          "startDate": "2027-06-24",
+          "endDate": "2027-06-27",
+          "sourceUrl": "https://www.imsa.com/events/2027-watkins-glen-international?tab=schedule&series=weathertech",
+          "watchUrl": "https://www.imsa.com/events/2027-watkins-glen-international?tab=watch",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Chevrolet Grand Prix (event weekend)",
+          "series": "IMSA WeatherTech SportsCar Championship",
+          "category": "GT & Endurance",
+          "startDate": "2027-07-09",
+          "endDate": "2027-07-11",
+          "sourceUrl": "https://www.imsa.com/events/2027-canadian-tire-motorsport-park?tab=schedule&series=weathertech",
+          "watchUrl": "https://www.imsa.com/events/2027-canadian-tire-motorsport-park?tab=watch",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Motul SportsCar Endurance Grand Prix (event weekend)",
+          "series": "IMSA WeatherTech SportsCar Championship",
+          "category": "GT & Endurance",
+          "startDate": "2027-08-05",
+          "endDate": "2027-08-08",
+          "sourceUrl": "https://www.imsa.com/events/2027-road-america?tab=schedule&series=weathertech",
+          "watchUrl": "https://www.imsa.com/events/2027-road-america?tab=watch",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Michelin GT Challenge at VIR (event weekend)",
+          "series": "IMSA WeatherTech SportsCar Championship",
+          "category": "GT & Endurance",
+          "startDate": "2027-08-20",
+          "endDate": "2027-08-22",
+          "sourceUrl": "https://www.imsa.com/events/2027-virginia-international-raceway?tab=schedule&series=weathertech",
+          "watchUrl": "https://www.imsa.com/events/2027-virginia-international-raceway?tab=watch",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "TireRack.com Battle on The Bricks (event weekend)",
+          "series": "IMSA WeatherTech SportsCar Championship",
+          "category": "GT & Endurance",
+          "startDate": "2027-09-17",
+          "endDate": "2027-09-19",
+          "sourceUrl": "https://www.imsa.com/events/2027-indianapolis-motor-speedway?tab=schedule&series=weathertech",
+          "watchUrl": "https://www.imsa.com/events/2027-indianapolis-motor-speedway?tab=watch",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Motul Petit Le Mans (event weekend)",
+          "series": "IMSA WeatherTech SportsCar Championship",
+          "category": "GT & Endurance",
+          "startDate": "2027-10-06",
+          "endDate": "2027-10-09",
+          "sourceUrl": "https://www.imsa.com/events/2027-michelin-raceway-road-atlanta?tab=schedule&series=weathertech",
+          "watchUrl": "https://www.imsa.com/events/2027-michelin-raceway-road-atlanta?tab=watch",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        }
+      ]
+    },
+    {
+      "id": "wec",
+      "label": "FIA World Endurance Championship",
+      "sourceUrl": "https://fiawec.com/en/news/fia-wec-reveals-nine-round-2027-calendar-as-series-expands/13598",
+      "capturedOn": "2026-12-15",
+      "verifiedAt": null,
+      "status": "captured",
+      "provenance": {
+        "fixture": "races-gt/wec.html",
+        "sha256": "bcc0bb2e271b48f138174174f302975db7f9f25fb45f420593824cbd490019a1",
+        "note": "Normalized with existing official adapter before HTML removal. Capture day only; exact verification time not retained. Watch links parsed, not freshly checked."
+      },
+      "events": [
+        {
+          "name": "Qatar 1812km (QAT) (event weekend)",
+          "series": "FIA World Endurance Championship",
+          "category": "GT & Endurance",
+          "startDate": "2027-03-25",
+          "endDate": "2027-03-27",
+          "sourceUrl": "https://fiawec.com/en/news/fia-wec-reveals-nine-round-2027-calendar-as-series-expands/13598",
+          "watchUrl": "https://plus.fiawec.com/en",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "6 Hours of Imola (ITA) (event weekend)",
+          "series": "FIA World Endurance Championship",
+          "category": "GT & Endurance",
+          "startDate": "2027-04-09",
+          "endDate": "2027-04-11",
+          "sourceUrl": "https://fiawec.com/en/news/fia-wec-reveals-nine-round-2027-calendar-as-series-expands/13598",
+          "watchUrl": "https://plus.fiawec.com/en",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "6 Hours of Silverstone (GBR) (event weekend)",
+          "series": "FIA World Endurance Championship",
+          "category": "GT & Endurance",
+          "startDate": "2027-04-23",
+          "endDate": "2027-04-25",
+          "sourceUrl": "https://fiawec.com/en/news/fia-wec-reveals-nine-round-2027-calendar-as-series-expands/13598",
+          "watchUrl": "https://plus.fiawec.com/en",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "TotalEnergies 6 Hours of Spa-Francorchamps (BEL) (event weekend)",
+          "series": "FIA World Endurance Championship",
+          "category": "GT & Endurance",
+          "startDate": "2027-05-13",
+          "endDate": "2027-05-15",
+          "sourceUrl": "https://fiawec.com/en/news/fia-wec-reveals-nine-round-2027-calendar-as-series-expands/13598",
+          "watchUrl": "https://plus.fiawec.com/en",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "24 Hours of Le Mans (FRA) (event weekend)",
+          "series": "FIA World Endurance Championship",
+          "category": "GT & Endurance",
+          "startDate": "2027-06-09",
+          "endDate": "2027-06-13",
+          "sourceUrl": "https://fiawec.com/en/news/fia-wec-reveals-nine-round-2027-calendar-as-series-expands/13598",
+          "watchUrl": "https://plus.fiawec.com/en",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Rolex 6 Hours of São Paulo (BRA) (event weekend)",
+          "series": "FIA World Endurance Championship",
+          "category": "GT & Endurance",
+          "startDate": "2027-07-09",
+          "endDate": "2027-07-11",
+          "sourceUrl": "https://fiawec.com/en/news/fia-wec-reveals-nine-round-2027-calendar-as-series-expands/13598",
+          "watchUrl": "https://plus.fiawec.com/en",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Lone Star Le Mans (USA) (event weekend)",
+          "series": "FIA World Endurance Championship",
+          "category": "GT & Endurance",
+          "startDate": "2027-09-10",
+          "endDate": "2027-09-12",
+          "sourceUrl": "https://fiawec.com/en/news/fia-wec-reveals-nine-round-2027-calendar-as-series-expands/13598",
+          "watchUrl": "https://plus.fiawec.com/en",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "6 Hours of Fuji (JPN) (event weekend)",
+          "series": "FIA World Endurance Championship",
+          "category": "GT & Endurance",
+          "startDate": "2027-09-24",
+          "endDate": "2027-09-26",
+          "sourceUrl": "https://fiawec.com/en/news/fia-wec-reveals-nine-round-2027-calendar-as-series-expands/13598",
+          "watchUrl": "https://plus.fiawec.com/en",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Bapco Energies 8 Hours of Bahrain (BAH) (event weekend)",
+          "series": "FIA World Endurance Championship",
+          "category": "GT & Endurance",
+          "startDate": "2027-11-04",
+          "endDate": "2027-11-06",
+          "sourceUrl": "https://fiawec.com/en/news/fia-wec-reveals-nine-round-2027-calendar-as-series-expands/13598",
+          "watchUrl": "https://plus.fiawec.com/en",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        }
+      ]
+    },
+    {
+      "id": "24hseries",
+      "label": "24H Series (published homepage calendar)",
+      "sourceUrl": "https://24hseries.com/",
+      "capturedOn": "2026-12-15",
+      "verifiedAt": null,
+      "status": "captured",
+      "provenance": {
+        "fixture": "races-gt/24hseries.html",
+        "sha256": "9247aba8474cc4c65075bbd716cce652d6e98fb37528adf9927d4fd95665d9d0",
+        "note": "Normalized with existing official adapter before HTML removal. Capture day only; exact verification time not retained. Watch links parsed, not freshly checked."
+      },
+      "events": [
+        {
+          "name": "Michelin 24H KYALAMI (event weekend)",
+          "venue": "Kyalami Grand Prix Circuit",
+          "series": "24H Series",
+          "category": "GT & Endurance",
+          "startDate": "2027-01-08",
+          "endDate": "2027-01-10",
+          "sourceUrl": "https://www.24hseries.com/races/michelin-24h-kyalami-2027",
+          "watchUrl": "https://www.24hseries.com/where-to-watch-the-24h-series",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Michelin 12H MUGELLO (event weekend)",
+          "venue": "Circuit Mugello",
+          "series": "24H Series",
+          "category": "GT & Endurance",
+          "startDate": "2027-03-19",
+          "endDate": "2027-03-21",
+          "sourceUrl": "https://www.24hseries.com/races/michelin-12h-mugello-2027",
+          "watchUrl": "https://www.24hseries.com/where-to-watch-the-24h-series",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Michelin 12H SPA-FRANCORCHAMPS (event weekend)",
+          "venue": "Circuit de Spa-Francorchamps",
+          "series": "24H Series",
+          "category": "GT & Endurance",
+          "startDate": "2027-04-09",
+          "endDate": "2027-04-11",
+          "sourceUrl": "https://www.24hseries.com/races/michelin-12h-spa-francorchamps-2027",
+          "watchUrl": "https://www.24hseries.com/where-to-watch-the-24h-series",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Michelin 12H RED BULL RING (event weekend)",
+          "venue": "Red Bull Ring",
+          "series": "24H Series",
+          "category": "GT & Endurance",
+          "startDate": "2027-05-14",
+          "endDate": "2027-05-16",
+          "sourceUrl": "https://www.24hseries.com/races/michelin-12h-red-bull-ring-2027",
+          "watchUrl": "https://www.24hseries.com/where-to-watch-the-24h-series",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Michelin 12H PAUL RICARD (event weekend)",
+          "venue": "Circuit Paul Ricard",
+          "series": "24H Series",
+          "category": "GT & Endurance",
+          "startDate": "2027-06-04",
+          "endDate": "2027-06-06",
+          "sourceUrl": "https://www.24hseries.com/races/michelin-12h-paul-ricard-2027",
+          "watchUrl": "https://www.24hseries.com/where-to-watch-the-24h-series",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "Michelin 24H BARCELONA (event weekend)",
+          "venue": "Circuit de Barcelona-Catalunya",
+          "series": "24H Series",
+          "category": "GT & Endurance",
+          "startDate": "2027-09-10",
+          "endDate": "2027-09-12",
+          "sourceUrl": "https://www.24hseries.com/races/michelin-24h-barcelona-2027",
+          "watchUrl": "https://www.24hseries.com/where-to-watch-the-24h-series",
+          "watchLabel": "Official watch hub (availability/region varies)",
+          "verification": "official-calendar"
+        }
+      ]
+    },
+    {
+      "id": "nurburgring24",
+      "label": "Nürburgring 24h (standalone calendar)",
+      "sourceUrl": "https://www.24h-rennen.de/termine/",
+      "capturedOn": null,
+      "verifiedAt": null,
+      "status": "unavailable",
+      "provenance": {
+        "note": "Standalone parser not verified; championship round may appear via IGTC."
+      },
+      "events": []
+    },
+    {
+      "id": "f1",
+      "label": "Formula 1 official calendar",
+      "sourceUrl": "https://www.formula1.com/en/racing/2027",
+      "capturedOn": "2026-12-15",
+      "verifiedAt": null,
+      "status": "captured",
+      "provenance": {
+        "fixture": "races-major/f1-2027.html",
+        "sha256": "73290134d23ec8d807e0cb6913fe437b0ab7e6ea318d46a6d3096b62fcc3d89f",
+        "note": "Normalized with existing official adapter before HTML removal. Capture day only; exact verification time not retained. Watch links parsed, not freshly checked."
+      },
+      "events": [
+        {
+          "name": "FORMULA 1 GULF AIR BAHRAIN GRAND PRIX 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-03-12",
+          "endDate": "2027-03-14",
+          "venue": "Bahrain",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/bahrain",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 STC SAUDI ARABIAN GRAND PRIX 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-03-19",
+          "endDate": "2027-03-21",
+          "venue": "Saudi Arabia",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/saudi-arabia",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 MOËT & CHANDON AUSTRALIAN GRAND PRIX 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-04-02",
+          "endDate": "2027-04-04",
+          "venue": "Australia",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/australia",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 LENOVO JAPANESE GRAND PRIX 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-04-09",
+          "endDate": "2027-04-11",
+          "venue": "Japan",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/japan",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 HEINEKEN CHINESE GRAND PRIX 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-04-16",
+          "endDate": "2027-04-18",
+          "venue": "China",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/china",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 HARD ROCK MIAMI GRAND PRIX 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-04-30",
+          "endDate": "2027-05-02",
+          "venue": "Miami",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/miami",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 AWS GRAND PRIX DU CANADA 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-05-21",
+          "endDate": "2027-05-23",
+          "venue": "Canada",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/canada",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 LOUIS VUITTON GRAND PRIX DE MONACO 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-06-04",
+          "endDate": "2027-06-06",
+          "venue": "Monaco",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/monaco",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 MSC CRUISES GRANDE PRÉMIO DE PORTUGAL 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-06-18",
+          "endDate": "2027-06-20",
+          "venue": "Portugal",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/portugal",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 TAG HEUER BRITISH GRAND PRIX 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-07-02",
+          "endDate": "2027-07-04",
+          "venue": "Great Britain",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/great-britain",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 QATAR AIRWAYS AUSTRIAN GRAND PRIX 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-07-09",
+          "endDate": "2027-07-11",
+          "venue": "Austria",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/austria",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 MSC CRUISES BELGIAN GRAND PRIX 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-07-23",
+          "endDate": "2027-07-25",
+          "venue": "Belgium",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/belgium",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 ARAMCO HUNGARIAN GRAND PRIX 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-07-30",
+          "endDate": "2027-08-01",
+          "venue": "Hungary",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/hungary",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 PIRELLI GRAN PREMIO D'ITALIA 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-09-03",
+          "endDate": "2027-09-05",
+          "venue": "Italy",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/italy",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 LENOVO GRAN PREMIO DE ESPAÑA 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-09-10",
+          "endDate": "2027-09-12",
+          "venue": "Spain",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/spain",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 QATAR AIRWAYS AZERBAIJAN GRAND PRIX 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-09-24",
+          "endDate": "2027-09-26",
+          "venue": "Azerbaijan",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/azerbaijan",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 MSC CRUISES TURKISH GRAND PRIX 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-10-01",
+          "endDate": "2027-10-03",
+          "venue": "Türkiye",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/turkey",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 SINGAPORE AIRLINES SINGAPORE GRAND PRIX 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-10-08",
+          "endDate": "2027-10-10",
+          "venue": "Singapore",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/singapore",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 PIRELLI UNITED STATES GRAND PRIX 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-10-22",
+          "endDate": "2027-10-24",
+          "venue": "United States",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/united-states",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 GRAN PREMIO DE LA CIUDAD DE MÉXICO 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-10-29",
+          "endDate": "2027-10-31",
+          "venue": "Mexico",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/mexico",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 HEINEKEN GRANDE PRÊMIO DE SÃO PAULO 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-11-05",
+          "endDate": "2027-11-07",
+          "venue": "Brazil",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/brazil",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 HEINEKEN LAS VEGAS GRAND PRIX 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-11-18",
+          "endDate": "2027-11-20",
+          "venue": "Las Vegas",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/las-vegas",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 QATAR AIRWAYS QATAR GRAND PRIX 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-12-03",
+          "endDate": "2027-12-05",
+          "venue": "Qatar",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/qatar",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "FORMULA 1 ETIHAD AIRWAYS ABU DHABI GRAND PRIX 2027",
+          "series": "Formula 1",
+          "category": "Major Series & Specials",
+          "startDate": "2027-12-10",
+          "endDate": "2027-12-12",
+          "venue": "Abu Dhabi",
+          "sourceUrl": "https://www.formula1.com/en/racing/2027/united-arab-emirates",
+          "watchUrl": "https://www.formula1.com/en/information/f1-broadcast-information.45y3LNsT1D6VoK0ZmX8ciJ",
+          "watchLabel": "Official broadcast guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        }
+      ]
+    },
+    {
+      "id": "indycar",
+      "label": "IndyCar official race calendar / broadcast schedule",
+      "sourceUrl": "https://indycar.com/news/2026/12/12-15-nics-broadcast-times",
+      "capturedOn": "2026-12-15",
+      "verifiedAt": null,
+      "status": "captured",
+      "provenance": {
+        "fixture": "races-major/indycar-broadcast-2027.html",
+        "sha256": "8b37cf01b715cf98500323a88598be7994e2154a89dd4b5525c777ada535d82c",
+        "note": "Normalized with existing official adapter before HTML removal. Capture day only; exact verification time not retained. Watch links parsed, not freshly checked."
+      },
+      "events": [
+        {
+          "name": "NTT INDYCAR SERIES: Streets of St. Petersburg",
+          "series": "NTT INDYCAR SERIES",
+          "category": "Major Series & Specials",
+          "startDate": "2027-03-07",
+          "endDate": "2027-03-07",
+          "venue": "Streets of St. Petersburg",
+          "sourceUrl": "https://indycar.com/news/2026/12/12-15-nics-broadcast-times",
+          "watchUrl": "https://www.indycar.com/how-to-follow",
+          "watchLabel": "Official viewing guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "NTT INDYCAR SERIES: Phoenix Raceway",
+          "series": "NTT INDYCAR SERIES",
+          "category": "Major Series & Specials",
+          "startDate": "2027-03-13",
+          "endDate": "2027-03-13",
+          "venue": "Phoenix Raceway",
+          "sourceUrl": "https://indycar.com/news/2026/12/12-15-nics-broadcast-times",
+          "watchUrl": "https://www.indycar.com/how-to-follow",
+          "watchLabel": "Official viewing guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "NTT INDYCAR SERIES: Streets of Arlington",
+          "series": "NTT INDYCAR SERIES",
+          "category": "Major Series & Specials",
+          "startDate": "2027-03-21",
+          "endDate": "2027-03-21",
+          "venue": "Streets of Arlington",
+          "sourceUrl": "https://indycar.com/news/2026/12/12-15-nics-broadcast-times",
+          "watchUrl": "https://www.indycar.com/how-to-follow",
+          "watchLabel": "Official viewing guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "NTT INDYCAR SERIES: Barber Motorsports Park",
+          "series": "NTT INDYCAR SERIES",
+          "category": "Major Series & Specials",
+          "startDate": "2027-04-04",
+          "endDate": "2027-04-04",
+          "venue": "Barber Motorsports Park",
+          "sourceUrl": "https://indycar.com/news/2026/12/12-15-nics-broadcast-times",
+          "watchUrl": "https://www.indycar.com/how-to-follow",
+          "watchLabel": "Official viewing guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "NTT INDYCAR SERIES: Streets of Long Beach",
+          "series": "NTT INDYCAR SERIES",
+          "category": "Major Series & Specials",
+          "startDate": "2027-04-18",
+          "endDate": "2027-04-18",
+          "venue": "Streets of Long Beach",
+          "sourceUrl": "https://indycar.com/news/2026/12/12-15-nics-broadcast-times",
+          "watchUrl": "https://www.indycar.com/how-to-follow",
+          "watchLabel": "Official viewing guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "NTT INDYCAR SERIES: Kansas Speedway",
+          "series": "NTT INDYCAR SERIES",
+          "category": "Major Series & Specials",
+          "startDate": "2027-05-08",
+          "endDate": "2027-05-08",
+          "venue": "Kansas Speedway",
+          "sourceUrl": "https://indycar.com/news/2026/12/12-15-nics-broadcast-times",
+          "watchUrl": "https://www.indycar.com/how-to-follow",
+          "watchLabel": "Official viewing guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "NTT INDYCAR SERIES: Indianapolis Motor Speedway Road Course",
+          "series": "NTT INDYCAR SERIES",
+          "category": "Major Series & Specials",
+          "startDate": "2027-05-15",
+          "endDate": "2027-05-15",
+          "venue": "Indianapolis Motor Speedway Road Course",
+          "sourceUrl": "https://indycar.com/news/2026/12/12-15-nics-broadcast-times",
+          "watchUrl": "https://www.indycar.com/how-to-follow",
+          "watchLabel": "Official viewing guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "NTT INDYCAR SERIES: The 111th Indianapolis 500",
+          "series": "NTT INDYCAR SERIES",
+          "category": "Major Series & Specials",
+          "startDate": "2027-05-30",
+          "endDate": "2027-05-30",
+          "venue": "The 111th Indianapolis 500",
+          "sourceUrl": "https://indycar.com/news/2026/12/12-15-nics-broadcast-times",
+          "watchUrl": "https://www.indycar.com/how-to-follow",
+          "watchLabel": "Official viewing guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "NTT INDYCAR SERIES: Streets of Detroit",
+          "series": "NTT INDYCAR SERIES",
+          "category": "Major Series & Specials",
+          "startDate": "2027-06-06",
+          "endDate": "2027-06-06",
+          "venue": "Streets of Detroit",
+          "sourceUrl": "https://indycar.com/news/2026/12/12-15-nics-broadcast-times",
+          "watchUrl": "https://www.indycar.com/how-to-follow",
+          "watchLabel": "Official viewing guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "NTT INDYCAR SERIES: World Wide Technology Raceway",
+          "series": "NTT INDYCAR SERIES",
+          "category": "Major Series & Specials",
+          "startDate": "2027-06-13",
+          "endDate": "2027-06-13",
+          "venue": "World Wide Technology Raceway",
+          "sourceUrl": "https://indycar.com/news/2026/12/12-15-nics-broadcast-times",
+          "watchUrl": "https://www.indycar.com/how-to-follow",
+          "watchLabel": "Official viewing guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "NTT INDYCAR SERIES: Road America",
+          "series": "NTT INDYCAR SERIES",
+          "category": "Major Series & Specials",
+          "startDate": "2027-06-27",
+          "endDate": "2027-06-27",
+          "venue": "Road America",
+          "sourceUrl": "https://indycar.com/news/2026/12/12-15-nics-broadcast-times",
+          "watchUrl": "https://www.indycar.com/how-to-follow",
+          "watchLabel": "Official viewing guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "NTT INDYCAR SERIES: Mid-Ohio Sports Car Course",
+          "series": "NTT INDYCAR SERIES",
+          "category": "Major Series & Specials",
+          "startDate": "2027-07-04",
+          "endDate": "2027-07-04",
+          "venue": "Mid-Ohio Sports Car Course",
+          "sourceUrl": "https://indycar.com/news/2026/12/12-15-nics-broadcast-times",
+          "watchUrl": "https://www.indycar.com/how-to-follow",
+          "watchLabel": "Official viewing guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "NTT INDYCAR SERIES: Circuit de Barcelona-Catalunya",
+          "series": "NTT INDYCAR SERIES",
+          "category": "Major Series & Specials",
+          "startDate": "2027-07-18",
+          "endDate": "2027-07-18",
+          "venue": "Circuit de Barcelona-Catalunya",
+          "sourceUrl": "https://indycar.com/news/2026/12/12-15-nics-broadcast-times",
+          "watchUrl": "https://www.indycar.com/how-to-follow",
+          "watchLabel": "Official viewing guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "NTT INDYCAR SERIES: Portland International Raceway",
+          "series": "NTT INDYCAR SERIES",
+          "category": "Major Series & Specials",
+          "startDate": "2027-08-01",
+          "endDate": "2027-08-01",
+          "venue": "Portland International Raceway",
+          "sourceUrl": "https://indycar.com/news/2026/12/12-15-nics-broadcast-times",
+          "watchUrl": "https://www.indycar.com/how-to-follow",
+          "watchLabel": "Official viewing guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "NTT INDYCAR SERIES: Streets of Markham",
+          "series": "NTT INDYCAR SERIES",
+          "category": "Major Series & Specials",
+          "startDate": "2027-08-15",
+          "endDate": "2027-08-15",
+          "venue": "Streets of Markham",
+          "sourceUrl": "https://indycar.com/news/2026/12/12-15-nics-broadcast-times",
+          "watchUrl": "https://www.indycar.com/how-to-follow",
+          "watchLabel": "Official viewing guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "NTT INDYCAR SERIES: Milwaukee Mile Race 1",
+          "series": "NTT INDYCAR SERIES",
+          "category": "Major Series & Specials",
+          "startDate": "2027-08-28",
+          "endDate": "2027-08-28",
+          "venue": "Milwaukee Mile Race 1",
+          "sourceUrl": "https://indycar.com/news/2026/12/12-15-nics-broadcast-times",
+          "watchUrl": "https://www.indycar.com/how-to-follow",
+          "watchLabel": "Official viewing guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "NTT INDYCAR SERIES: Milwaukee Mile Race 2",
+          "series": "NTT INDYCAR SERIES",
+          "category": "Major Series & Specials",
+          "startDate": "2027-08-29",
+          "endDate": "2027-08-29",
+          "venue": "Milwaukee Mile Race 2",
+          "sourceUrl": "https://indycar.com/news/2026/12/12-15-nics-broadcast-times",
+          "watchUrl": "https://www.indycar.com/how-to-follow",
+          "watchLabel": "Official viewing guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        },
+        {
+          "name": "NTT INDYCAR SERIES: WeatherTech Raceway Laguna Seca",
+          "series": "NTT INDYCAR SERIES",
+          "category": "Major Series & Specials",
+          "startDate": "2027-09-05",
+          "endDate": "2027-09-05",
+          "venue": "WeatherTech Raceway Laguna Seca",
+          "sourceUrl": "https://indycar.com/news/2026/12/12-15-nics-broadcast-times",
+          "watchUrl": "https://www.indycar.com/how-to-follow",
+          "watchLabel": "Official viewing guide; region/subscription requirements unknown",
+          "verification": "official-calendar"
+        }
+      ]
+    },
+    {
+      "id": "nascar-cup",
+      "label": "NASCAR Cup official schedule (access may be blocked)",
+      "sourceUrl": "https://nascar.com/news-media/2026/08/26/2027-nascar-schedule-confirmed-dates-tracks-for-all-three-national-series",
+      "capturedOn": null,
+      "verifiedAt": null,
+      "status": "unavailable",
+      "provenance": {
+        "note": "Official HTTP 403; synthetic parser fixture excluded from baseline."
+      },
+      "events": []
+    }
+  ]
+}
