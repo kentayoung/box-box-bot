@@ -1,5 +1,5 @@
 import type { DiscordCommandOption, DiscordInteraction } from '../types.js';
-import { loadSchedule } from './schedule.js';
+import { displayName, loadSchedule } from './schedule.js';
 import {
   deleteGuildConfig,
   loadCatalog,
@@ -144,7 +144,7 @@ export async function handleWeekly(interaction: DiscordInteraction, env: WeeklyE
         return;
       }
 
-      const alreadyTracked = config.series.includes(series.name);
+      const alreadyTracked = config.series.some((tracked) => displayName(tracked) === displayName(series.name));
       if (!alreadyTracked) config.series.push(series.name);
       await saveGuildConfig(env, guildId, config);
       const status = await syncAndDescribe(env, guildId, config, all);

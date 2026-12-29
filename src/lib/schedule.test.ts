@@ -40,6 +40,19 @@ describe('displayName', () => {
     expect(displayName('Global Mazda MX-5 Cup by Fanatec - 2026 Season 4')).toBe('Global Mazda MX-5 Cup');
     expect(displayName('GT3 Regional Tour by SensitHaptics - Europe - 2026 Season 4')).toBe('GT3 Regional Tour - Europe');
   });
+
+  it.each([
+    ['Formula C - Dallara F3 Series - by Thrustmaster 2027 Season 1', 'Formula C - Dallara F3 Series'],
+    ['Formula C -Dallara F3 Series by Thrustmaster-2027 Season 1-Fixed', 'Formula C - Dallara F3 Series - Fixed'],
+    ['Formula C - Dallara F3 Series -2026 Season 4 - Fixed', 'Formula C - Dallara F3 Series - Fixed'],
+    ['Formula C - Super Formula Lights - Fixed by RSS - 2026 Season 4', 'Formula C - Super Formula Lights - Fixed'],
+    ['GT3 Regional Tour by SensitHaptics-Asia Pacific - 2027 Season 1', 'GT3 Regional Tour - Asia Pacific'],
+    ['Production Car Challenge by Sim-Lab - 2027 Season 1', 'Production Car Challenge'],
+    ['NASCAR Class A Series - Fixed - 2027 Season 1 Fixed', 'NASCAR Class A Series - Fixed'],
+    ['NASCAR iRacing Class C Series Series - 2027 Season 1', 'NASCAR iRacing Class C Series'],
+  ])('normalizes %s', (name, expected) => {
+    expect(displayName(name)).toBe(expected);
+  });
 });
 
 describe('formatWeekRange', () => {
@@ -56,7 +69,6 @@ describe('buildWeeklySchedule', () => {
       'GT3 Regional Tour by SensitHaptics - Europe - 2027 Season 1',
       'GT3 Regional Tour by SensitHaptics - Americas - 2027 Season 1',
       'TCR Virtual Challenge - Open - 2027 Season 1',
-      'TCR Virtual Challenge by Another Sponsor - 2027 Season 1',
     ].map((name) => series(name, 'Sports Car', [[1, '2026-12-15', 'Test Track']]));
     const tracked = [
       'TCR Virtual Challenge - 2026 Season 4',
@@ -67,6 +79,13 @@ describe('buildWeeklySchedule', () => {
       candidates[1].name,
       candidates[2].name,
     ]);
+  });
+
+  it('carries stored selections over when the sponsor changes', () => {
+    const current = series('Legends Cup by Go Motorsports Shop - 2027 Season 1', 'Oval', [[1, '2026-12-15', 'Test Track']]);
+    for (const tracked of ['Legends Cup - 2026 Season 4', 'Legends Cup by Another Sponsor - 2026 Season 4']) {
+      expect(buildWeeklySchedule([current], [tracked], new Date('2026-12-15T00:00:00Z'))?.entries).toHaveLength(1);
+    }
   });
 
   it('takes the season label from selected current entries rather than the first PDF series', () => {
@@ -146,12 +165,12 @@ describe('buildWeeklySchedule', () => {
 });
 
 describe('loadSchedule', () => {
-  it('fetches the pinned 2027 Season 1 PDF and reports HTTP failures', async () => {
+  it('fetches the rolling season PDF and reports HTTP failures', async () => {
     const fetchPdf = vi.fn().mockResolvedValue(new Response(null, { status: 503 }));
     vi.stubGlobal('fetch', fetchPdf);
     try {
       await expect(loadSchedule()).rejects.toThrow('Schedule PDF fetch failed with status 503');
-      expect(fetchPdf).toHaveBeenCalledWith('https://us.v-cdn.net/6034148/uploads/Z5LNUE64R6X7/2027s1.pdf', { signal: expect.any(AbortSignal) });
+      expect(fetchPdf).toHaveBeenCalledWith('https://members-assets.iracing.com/public/schedulepdf/SeasonSchedule.pdf', { signal: expect.any(AbortSignal) });
     } finally {
       vi.unstubAllGlobals();
     }

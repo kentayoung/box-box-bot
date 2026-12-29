@@ -75,14 +75,15 @@ Monday. Runs are idempotent. Per-server settings live in a
 Workers KV namespace bound as `CONFIG` (wrangler creates it on first deploy).
 The bot needs **View Channel** and **Send Messages** in the channel.
 
-Data is pinned to iRacing's public
-[2027 Season 1 schedule PDF](https://us.v-cdn.net/6034148/uploads/Z5LNUE64R6X7/2027s1.pdf),
-parsed in the Worker with `unpdf` (no iRacing login needed). Update
-`SCHEDULE_PDF_URL` in `src/lib/schedule.ts` for the next season. Stored series
-selections carry over only when their names match exactly after removing the
-year and season label. Fixed, Open, regional and sponsor distinctions are kept;
-renamed series need to be selected again. Unknown new-season IDs are left
-unlinked rather than reusing a previous season's racing link.
+Data comes from iRacing's public rolling
+[season schedule PDF](https://members-assets.iracing.com/public/schedulepdf/SeasonSchedule.pdf),
+parsed in the Worker with `unpdf` (no iRacing login needed). iRacing updates that
+file when tracks change mid-season and replaces it for each new season. Stored
+series selections match on the displayed name, which leaves out the season label
+and sponsor, so they carry over when a sponsor changes. Fixed, Open and regional
+variants stay separate; series with any other name change need to be selected again.
+Unknown new-season IDs are left unlinked rather than reusing a previous season's
+racing link.
 
 Season 1 starts Tuesday, December 15, 2026 at 00:00 UTC. Publishing the PDF
 early does not move tracks forward: the Tuesday week matching and existing
@@ -370,7 +371,7 @@ and typecheck. They cover PDF parsing, week matching, endurance grouping,
 Mountain time conversion and posting with local service stubs, so nothing hits Discord,
 KV or iRacing. The offline `src/lib/fixtures/2027s1-pages.json` fixture contains
 unmodified nonempty `unpdf` text items (`text`, `x`, `y`) from PDF pages 31, 32,
-48, 85, 107-111 and 160 of the pinned source. It covers winter dates, the
+48, 85, 107-111 and 160 of the original 2027 Season 1 PDF. It covers winter dates, the
 alternate season title, wrapped tracks and a five-page series. Source PDF
 SHA-256: `e61b92786726680c249900a3de084dad1c2d44f1feac76412d5bbe16533fd18f`.
 The loader URL and HTTP error test stubs fetch; posting tests stub Discord
