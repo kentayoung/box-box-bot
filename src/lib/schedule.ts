@@ -1,6 +1,6 @@
 import { getDocumentProxy } from 'unpdf';
 
-const SCHEDULE_PDF_URL = 'https://us.v-cdn.net/6034148/uploads/Z5LNUE64R6X7/2027s1.pdf';
+const SCHEDULE_PDF_URL = 'https://members-assets.iracing.com/public/schedulepdf/SeasonSchedule.pdf';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_MS = 7 * DAY_MS;
 const FIRST_TUESDAY_MS = 5 * DAY_MS;
@@ -24,6 +24,9 @@ const RACE_TIME_PATTERN = /^\(\d{4}-\d{2}-\d{2} /;
 const TOC_LEADER_PATTERN = /\.\s\./;
 const SERIES_TITLE_PATTERN = /\d{4}\s+(?:-\s*)?Season/;
 const SEASON_LABEL_PATTERN = /\d{4}\s+(?:-\s*)?Season \d+/;
+const SEASON_SEPARATOR_PATTERN = /\s*-?\s*\d{4}\s+(?:-\s*)?Season(?: \d+)?/g;
+const NAME_SEPARATOR_PATTERN = /\s+-\s*|-\s+|-(?=(?:Asia|Europe|Americas?|Fixed|Open)\b)/;
+const SPONSOR_PATTERN = /(?:^|\s+)by .+$/;
 
 interface PdfItem {
   text: string;
@@ -73,15 +76,13 @@ function titleCase(value: string): string {
   return value.toLowerCase().replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
 }
 
-function seriesIdentity(name: string): string {
-  return name.replace(/\s*-?\s*\d{4}\s+(?:-\s*)?Season(?: \d+)?/g, '').trim();
-}
-
 export function displayName(name: string): string {
-  return seriesIdentity(name)
-    .replace(/\s*-\s*(?=(?:Asia|Europe|Americas?)\b)/, ' - ')
-    .replace(/\s+by .+?(?=\s+-\s|$)/, '')
-    .trim();
+  const parts = name
+    .replace(SEASON_SEPARATOR_PATTERN, ' - ')
+    .split(NAME_SEPARATOR_PATTERN)
+    .map((part) => part.replace(SPONSOR_PATTERN, '').replace(/\bSeries Series\b/, 'Series').trim())
+    .filter(Boolean);
+  return [...new Set(parts)].join(' - ');
 }
 
 async function fetchPdfPages(): Promise<PdfItem[][]> {
@@ -179,11 +180,11 @@ export function parseSchedule(pages: PdfItem[][]): SeriesSchedule[] {
 
 export function buildWeeklySchedule(all: SeriesSchedule[], names: string[], now: Date): WeeklySchedule | undefined {
   const entries: WeeklyEntry[] = [];
-  const selected = new Set(names.map(seriesIdentity));
+  const selected = new Set(names.map(displayName));
   const weekStart = Math.floor((now.getTime() - FIRST_TUESDAY_MS) / WEEK_MS) * WEEK_MS + FIRST_TUESDAY_MS;
 
   for (const series of all) {
-    if (!selected.has(seriesIdentity(series.name))) continue;
+    if (!selected.has(displayName(series.name))) continue;
 
     const current = series.weeks.find((entry) => entry.start >= weekStart && entry.start < weekStart + WEEK_MS);
     if (!current?.track) continue;
