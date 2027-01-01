@@ -61,6 +61,22 @@ const interaction = (name: string, options: { name: string; value: string }[] = 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('rendering', () => {
+  it.each([
+    ['2027-01-08', '2027-01-10', 'Jan 8–10, 2027'],
+    ['2027-01-08', '2027-01-08', 'Jan 8, 2027'],
+    ['2027-01-30', '2027-02-02', 'Jan 30 – Feb 2, 2027'],
+    ['2027-12-31', '2028-01-02', 'Dec 31, 2027 – Jan 2, 2028'],
+    ['2028-02-28', '2028-02-29', 'Feb 28–29, 2028'],
+  ])('formats event dates %s to %s as %s in both render modes', (startDate, endDate, label) => {
+    const input = { ...event('Endurance race', startDate), endDate };
+    for (const includeCoverage of [true, false]) {
+      const text = monthly.renderRaceDigest(digest([input]), { includeCoverage }).embeds[0].description;
+      expect(text).toContain(label);
+      expect(text).not.toContain(startDate);
+    }
+    expect(input.startDate).toBe(startDate);
+    expect(input.endDate).toBe(endDate);
+  });
   it.each([['2026-12', 'December 2026'], ['2027-01', 'January 2027'], ['2027-12', 'December 2027']])('uses a UTC-safe English month title for %s in preview and public output', (month, label) => {
     for (const includeCoverage of [true, false]) {
       expect(monthly.renderRaceDigest({ ...digest(), month }, { includeCoverage }).embeds[0].title).toBe(`Real-world races · ${label}`);

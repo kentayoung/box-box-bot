@@ -112,6 +112,15 @@ function linkUrl(value: string): string {
   return value.replace(/[()\s<>]/g, (character) => encodeURIComponent(character));
 }
 
+function eventDates(start: string, end: string): string {
+  const format = (value: string) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`));
+  const year = start.slice(0, 4);
+  if (start === end) return `${format(start)}, ${year}`;
+  if (year !== end.slice(0, 4)) return `${format(start)}, ${year} – ${format(end)}, ${end.slice(0, 4)}`;
+  if (start.slice(0, 7) === end.slice(0, 7)) return `${format(start)}–${Number(end.slice(8))}, ${year}`;
+  return `${format(start)} – ${format(end)}, ${year}`;
+}
+
 function boundedLines(lines: string[], limit: number): string {
   const shown: string[] = [];
   let length = 0;
@@ -138,7 +147,7 @@ export function renderRaceDigest(digest: RaceDigest, { includeCoverage = true }:
   let shown = 0;
   let category = '';
   for (const event of ordered) {
-    const dates = event.startDate === event.endDate ? event.startDate : `${event.startDate} – ${event.endDate}`;
+    const dates = eventDates(event.startDate, event.endDate);
     const sourceLabel = event.verification === 'user-confirmed' ? 'Saved source' : event.verification === 'source-excerpt' ? 'Retrieved source' : 'Official source';
     const verification = event.verification === 'user-confirmed' ? ' · User-confirmed' : event.verification === 'source-excerpt' ? ' · Source excerpt checked' : '';
     const block = `${category !== event.category ? `__**${event.category}**__\n` : ''}**${displayText(event.name)}** · ${displayText(event.series)}\n${dates}${event.venue ? ` · ${displayText(event.venue)}` : ''}${event.provisional ? ' · Provisional' : ''}${verification}\n[${sourceLabel}](${linkUrl(event.sourceUrl)})${event.watchUrl ? ` · [${displayText(event.watchLabel ?? 'Watch information')}](${linkUrl(event.watchUrl)})` : ''}`;
